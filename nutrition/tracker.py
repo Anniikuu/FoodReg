@@ -272,3 +272,155 @@ def get_daily_nutrition_summary(
         "meals": meals,
     }
 
+
+def delete_meal_record(
+    record_id: str,
+    log_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Delete an individual meal record from the persistent CSV log by record ID.
+
+    Preserves all other records and rewrites the log file atomically.
+
+    Parameters
+    ----------
+    record_id : str
+        The unique meal record identifier (e.g., 'meal_a1b2c3d4e5f6').
+    log_path : Optional[Path]
+        Optional custom CSV meal log path (default: config.MEAL_LOG_PATH).
+
+    Returns
+    -------
+    Dict[str, Any]
+        Dictionary containing status, success flag, message, and the deleted record.
+    """
+    if not isinstance(record_id, str) or not record_id.strip():
+        return {
+            "success": False,
+            "status": "invalid_id",
+            "message": "Record ID must be a non-empty string.",
+            "record": None,
+        }
+
+    target_id = record_id.strip()
+    target_path = Path(log_path) if log_path is not None else MEAL_LOG_PATH
+
+    if not target_path.exists():
+        return {
+            "success": False,
+            "status": "not_found",
+            "message": f"Meal record '{target_id}' not found.",
+            "record": None,
+        }
+
+    # Read all rows and locate the target record
+    remaining_rows: List[Dict[str, str]] = []
+    deleted_row: Optional[Dict[str, str]] = None
+
+    with open(target_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row.get("record_id") == target_id and deleted_row is None:
+                deleted_row = row
+            else:
+                remaining_rows.append(row)
+
+    if deleted_row is None:
+        return {
+            "success": False,
+            "status": "not_found",
+            "message": f"Meal record '{target_id}' not found.",
+            "record": None,
+        }
+
+    # Format parsed deleted record dictionary with numeric conversions
+    deleted_record = {
+        "record_id": deleted_row["record_id"],
+        "date": deleted_row["date"],
+        "timestamp": deleted_row["timestamp"],
+        "food_id": deleted_row["food_id"],
+        "food_name": deleted_row["food_name"],
+        "canonical_name": deleted_row.get("canonical_name", ""),
+        "quantity_g": float(deleted_row["quantity_g"]),
+        "calories_kcal": float(deleted_row["calories_kcal"]),
+        "protein_g": float(deleted_row["protein_g"]),
+        "carbs_g": float(deleted_row["carbs_g"]),
+        "fat_g": float(deleted_row["fat_g"]),
+        "fiber_g": float(deleted_row["fiber_g"]),
+    }
+
+    # Atomically write remaining rows to a temporary file, then replace target file
+    tmp_path = target_path.with_suffix(f".tmp_{uuid.uuid4().hex[:8]}")
+    with open(tmp_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=MEAL_LOG_COLUMNS)
+        writer.writeheader()
+        for row in remaining_rows:
+            writer.writerow(row)
+
+    tmp_path.replace(target_path)
+
+    return {
+        "success": True,
+        "status": "deleted",
+        "message": f"Successfully deleted meal record '{target_id}'.",
+        "record": deleted_record,
+    }
+
+
+def get_available_dates(log_path: Optional[Path] = None) -> List[str]:
+    """Retrieve unique calendar dates present in the meal log, sorted descending.
+
+    Parameters
+    ----------
+    log_path : Optional[Path]
+        Optional custom CSV meal log path.
+
+    Returns
+    -------
+    List[str]
+        List of unique date strings in YYYY-MM-DD format, newest first.
+    """
+    records = get_all_meal_records(log_path=log_path)
+    dates = {r["date"] for r in records}
+    return sorted(list(dates), reverse=True)
+
+
+def get_historical_nutrition_summary(
+    log_path: Optional[Path] = None,
+) -> List[Dict[str, Any]]:
+    """Aggregate daily nutrition totals across all available dates sorted chronologically.
+
+    Parameters
+    ----------
+    log_path : Optional[Path]
+        Optional custom CSV meal log path.
+
+    Returns
+    -------
+    List[Dict[str, Any]]
+        List of daily summary dictionaries sorted chronologically ascending.
+    """
+    records = get_all_meal_records(log_path=log_path)
+    if not records:
+        return []
+
+    # Group records by date
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for r in records:
+        grouped.setdefault(r["date"], []).append(r)
+
+    summaries: List[Dict[str, Any]] = []
+    for d in sorted(grouped.keys()):
+        day_meals = grouped[d]
+        summaries.append({
+            "date": d,
+            "meal_count": len(day_meals),
+            "total_calories": round(sum(m["calories_kcal"] for m in day_meals), 2),
+            "total_protein_g": round(sum(m["protein_g"] for m in day_meals), 2),
+            "total_carbs_g": round(sum(m["carbs_g"] for m in day_meals), 2),
+            "total_fat_g": round(sum(m["fat_g"] for m in day_meals), 2),
+            "total_fiber_g": round(sum(m["fiber_g"] for m in day_meals), 2),
+        })
+
+    return summaries
+
+

@@ -126,12 +126,11 @@ class TestDailyNutritionDashboard(unittest.TestCase):
         """Verify Streamlit AppTest renders dashboard header, date input, metrics, and sections."""
         app_path = PROJECT_ROOT / "app" / "main.py"
         at = AppTest.from_file(str(app_path))
-        at.run()
+        at.run(timeout=30)
 
         self.assertFalse(at.exception, f"App threw exception: {at.exception}")
-        # Title and subheader from Phase 1
-        self.assertEqual(len(at.title), 1)
-        self.assertEqual(len(at.subheader), 1)
+        # Obsolete banner is absent
+        self.assertEqual(len(at.success), 0)
         # Dashboard header
         self.assertTrue(any("Dashboard" in h.value for h in at.header))
         # Date input exists

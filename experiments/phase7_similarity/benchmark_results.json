@@ -1,0 +1,660 @@
+{
+  "benchmark_metadata": {
+    "device": "cuda",
+    "random_seed": 42,
+    "gallery_size": 6554,
+    "calibration_queries": 703,
+    "evaluation_queries": 703,
+    "classes_evaluated": 23,
+    "input_resolution": [
+      224,
+      224
+    ],
+    "timestamp": "2026-11-09 15:50:02",
+    "total_runtime_seconds": 1945.4
+  },
+  "models": {
+    "MobileNetV2": {
+      "architecture": "MobileNetV2",
+      "embedding_dimension": 1280,
+      "resource_measurements": {
+        "model_load_time_sec": 1.55,
+        "extraction_latency_ms_per_image": 56.69,
+        "peak_gpu_vram_mb": 270.7,
+        "gallery_storage_mb": 32.002,
+        "evaluation_storage_mb": 3.433
+      },
+      "calibration_subset_performance": {
+        "top1_accuracy": 86.91,
+        "recall_at_5": 95.45,
+        "roc_auc": 0.972,
+        "same_class_stats": {
+          "mean": 0.6968,
+          "std": 0.086,
+          "median": 0.6904,
+          "min": 0.3712,
+          "max": 0.96
+        },
+        "diff_class_stats": {
+          "mean": 0.6177,
+          "std": 0.0561,
+          "median": 0.6162,
+          "min": 0.4741,
+          "max": 0.7826
+        },
+        "mean_margin": 0.0791,
+        "calibrated_thresholds": {
+          "eer_threshold": 0.5911,
+          "far1_threshold": 0.6741,
+          "far5_threshold": 0.6137
+        }
+      },
+      "evaluation_subset_performance": {
+        "top1_accuracy": 85.21,
+        "recall_at_5": 95.59,
+        "roc_auc": 0.9748,
+        "same_class_stats": {
+          "mean": 0.6914,
+          "std": 0.0822,
+          "median": 0.6877,
+          "min": 0.4797,
+          "max": 0.9606
+        },
+        "diff_class_stats": {
+          "mean": 0.6119,
+          "std": 0.055,
+          "median": 0.6115,
+          "min": 0.4508,
+          "max": 0.8913
+        },
+        "mean_margin": 0.0796,
+        "threshold_evaluations": {
+          "at_eer_threshold": {
+            "threshold": 0.5911,
+            "far_percent": 7.33,
+            "frr_percent": 9.82,
+            "precision_percent": 35.86,
+            "recall_percent": 90.18
+          },
+          "at_far1_threshold": {
+            "threshold": 0.6741,
+            "far_percent": 0.76,
+            "frr_percent": 43.95,
+            "precision_percent": 77.1,
+            "recall_percent": 56.05
+          },
+          "at_far5_threshold": {
+            "threshold": 0.6137,
+            "far_percent": 4.49,
+            "frr_percent": 16.93,
+            "precision_percent": 45.66,
+            "recall_percent": 83.07
+          }
+        },
+        "per_class": {
+          "biryani": {
+            "count": 16,
+            "top1_accuracy": 81.25,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7038,
+            "mean_diff_similarity": 0.6591,
+            "margin": 0.0446
+          },
+          "burger": {
+            "count": 25,
+            "top1_accuracy": 92.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7359,
+            "mean_diff_similarity": 0.6356,
+            "margin": 0.1003
+          },
+          "chapati": {
+            "count": 24,
+            "top1_accuracy": 58.33,
+            "recall5_accuracy": 87.5,
+            "mean_same_similarity": 0.6427,
+            "mean_diff_similarity": 0.621,
+            "margin": 0.0217
+          },
+          "chicken_curry": {
+            "count": 75,
+            "top1_accuracy": 84.0,
+            "recall5_accuracy": 97.33,
+            "mean_same_similarity": 0.6402,
+            "mean_diff_similarity": 0.5897,
+            "margin": 0.0505
+          },
+          "chole_bhature": {
+            "count": 46,
+            "top1_accuracy": 97.83,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7275,
+            "mean_diff_similarity": 0.6223,
+            "margin": 0.1052
+          },
+          "dal": {
+            "count": 19,
+            "top1_accuracy": 94.74,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7142,
+            "mean_diff_similarity": 0.6598,
+            "margin": 0.0544
+          },
+          "dal_makhani": {
+            "count": 22,
+            "top1_accuracy": 77.27,
+            "recall5_accuracy": 86.36,
+            "mean_same_similarity": 0.6757,
+            "mean_diff_similarity": 0.6195,
+            "margin": 0.0562
+          },
+          "dhokla": {
+            "count": 33,
+            "top1_accuracy": 87.88,
+            "recall5_accuracy": 96.97,
+            "mean_same_similarity": 0.685,
+            "mean_diff_similarity": 0.5576,
+            "margin": 0.1274
+          },
+          "dosa": {
+            "count": 32,
+            "top1_accuracy": 93.75,
+            "recall5_accuracy": 96.88,
+            "mean_same_similarity": 0.7334,
+            "mean_diff_similarity": 0.6292,
+            "margin": 0.1042
+          },
+          "fried_rice": {
+            "count": 26,
+            "top1_accuracy": 92.31,
+            "recall5_accuracy": 96.15,
+            "mean_same_similarity": 0.7502,
+            "mean_diff_similarity": 0.6663,
+            "margin": 0.0839
+          },
+          "idli": {
+            "count": 22,
+            "top1_accuracy": 90.91,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7154,
+            "mean_diff_similarity": 0.6175,
+            "margin": 0.0979
+          },
+          "jalebi": {
+            "count": 41,
+            "top1_accuracy": 90.24,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7487,
+            "mean_diff_similarity": 0.5572,
+            "margin": 0.1915
+          },
+          "kadai_paneer": {
+            "count": 25,
+            "top1_accuracy": 76.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7262,
+            "mean_diff_similarity": 0.6788,
+            "margin": 0.0474
+          },
+          "kathi_roll": {
+            "count": 40,
+            "top1_accuracy": 80.0,
+            "recall5_accuracy": 87.5,
+            "mean_same_similarity": 0.6705,
+            "mean_diff_similarity": 0.5923,
+            "margin": 0.0783
+          },
+          "momos": {
+            "count": 23,
+            "top1_accuracy": 86.96,
+            "recall5_accuracy": 91.3,
+            "mean_same_similarity": 0.6583,
+            "mean_diff_similarity": 0.5764,
+            "margin": 0.0818
+          },
+          "naan": {
+            "count": 48,
+            "top1_accuracy": 87.5,
+            "recall5_accuracy": 97.92,
+            "mean_same_similarity": 0.6825,
+            "mean_diff_similarity": 0.6089,
+            "margin": 0.0736
+          },
+          "pakora": {
+            "count": 46,
+            "top1_accuracy": 86.96,
+            "recall5_accuracy": 95.65,
+            "mean_same_similarity": 0.6886,
+            "mean_diff_similarity": 0.6012,
+            "margin": 0.0874
+          },
+          "paneer_curry": {
+            "count": 19,
+            "top1_accuracy": 57.89,
+            "recall5_accuracy": 84.21,
+            "mean_same_similarity": 0.6883,
+            "mean_diff_similarity": 0.6806,
+            "margin": 0.0077
+          },
+          "pani_puri": {
+            "count": 22,
+            "top1_accuracy": 77.27,
+            "recall5_accuracy": 90.91,
+            "mean_same_similarity": 0.652,
+            "mean_diff_similarity": 0.6096,
+            "margin": 0.0424
+          },
+          "pav_bhaji": {
+            "count": 41,
+            "top1_accuracy": 97.56,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7127,
+            "mean_diff_similarity": 0.6174,
+            "margin": 0.0953
+          },
+          "pizza": {
+            "count": 21,
+            "top1_accuracy": 85.71,
+            "recall5_accuracy": 95.24,
+            "mean_same_similarity": 0.6353,
+            "mean_diff_similarity": 0.577,
+            "margin": 0.0582
+          },
+          "samosa": {
+            "count": 18,
+            "top1_accuracy": 61.11,
+            "recall5_accuracy": 83.33,
+            "mean_same_similarity": 0.6459,
+            "mean_diff_similarity": 0.6159,
+            "margin": 0.03
+          },
+          "vada_pav": {
+            "count": 19,
+            "top1_accuracy": 84.21,
+            "recall5_accuracy": 94.74,
+            "mean_same_similarity": 0.679,
+            "mean_diff_similarity": 0.6223,
+            "margin": 0.0566
+          }
+        }
+      },
+      "robustness_evaluation": {
+        "brightness_inc_30": {
+          "top1_accuracy": 82.65,
+          "recall_at_5": 94.74,
+          "mean_same_similarity": 0.679,
+          "accuracy_retention_percent": 97.0
+        },
+        "brightness_dec_30": {
+          "top1_accuracy": 85.35,
+          "recall_at_5": 95.45,
+          "mean_same_similarity": 0.6861,
+          "accuracy_retention_percent": 100.16
+        },
+        "contrast_inc_30": {
+          "top1_accuracy": 83.78,
+          "recall_at_5": 96.3,
+          "mean_same_similarity": 0.6845,
+          "accuracy_retention_percent": 98.32
+        },
+        "contrast_dec_30": {
+          "top1_accuracy": 85.21,
+          "recall_at_5": 95.16,
+          "mean_same_similarity": 0.6855,
+          "accuracy_retention_percent": 100.0
+        },
+        "shadow_gradient_50": {
+          "top1_accuracy": 84.78,
+          "recall_at_5": 95.59,
+          "mean_same_similarity": 0.6868,
+          "accuracy_retention_percent": 99.5
+        },
+        "mild_blur_radius_2": {
+          "top1_accuracy": 74.4,
+          "recall_at_5": 89.47,
+          "mean_same_similarity": 0.6401,
+          "accuracy_retention_percent": 87.31
+        },
+        "rotation_plus_15": {
+          "top1_accuracy": 83.93,
+          "recall_at_5": 94.88,
+          "mean_same_similarity": 0.6833,
+          "accuracy_retention_percent": 98.5
+        },
+        "rotation_minus_15": {
+          "top1_accuracy": 82.22,
+          "recall_at_5": 95.16,
+          "mean_same_similarity": 0.6833,
+          "accuracy_retention_percent": 96.49
+        },
+        "combined_lighting_blur": {
+          "top1_accuracy": 82.65,
+          "recall_at_5": 95.16,
+          "mean_same_similarity": 0.675,
+          "accuracy_retention_percent": 97.0
+        }
+      }
+    },
+    "DINOv2_ViTS14": {
+      "architecture": "DINOv2_ViTS14",
+      "embedding_dimension": 384,
+      "resource_measurements": {
+        "model_load_time_sec": 2.6,
+        "extraction_latency_ms_per_image": 33.49,
+        "peak_gpu_vram_mb": 176.7,
+        "gallery_storage_mb": 9.601,
+        "evaluation_storage_mb": 1.03
+      },
+      "calibration_subset_performance": {
+        "top1_accuracy": 93.03,
+        "recall_at_5": 98.15,
+        "roc_auc": 0.98,
+        "same_class_stats": {
+          "mean": 0.7954,
+          "std": 0.0954,
+          "median": 0.7933,
+          "min": 0.3941,
+          "max": 0.9887
+        },
+        "diff_class_stats": {
+          "mean": 0.6636,
+          "std": 0.1046,
+          "median": 0.6698,
+          "min": 0.3921,
+          "max": 0.8891
+        },
+        "mean_margin": 0.1318,
+        "calibrated_thresholds": {
+          "eer_threshold": 0.6498,
+          "far1_threshold": 0.7729,
+          "far5_threshold": 0.681
+        }
+      },
+      "evaluation_subset_performance": {
+        "top1_accuracy": 93.31,
+        "recall_at_5": 98.44,
+        "roc_auc": 0.9822,
+        "same_class_stats": {
+          "mean": 0.7933,
+          "std": 0.0918,
+          "median": 0.7951,
+          "min": 0.3999,
+          "max": 0.9852
+        },
+        "diff_class_stats": {
+          "mean": 0.6595,
+          "std": 0.1036,
+          "median": 0.6674,
+          "min": 0.387,
+          "max": 0.9337
+        },
+        "mean_margin": 0.1338,
+        "threshold_evaluations": {
+          "at_eer_threshold": {
+            "threshold": 0.6498,
+            "far_percent": 6.65,
+            "frr_percent": 6.26,
+            "precision_percent": 39.06,
+            "recall_percent": 93.74
+          },
+          "at_far1_threshold": {
+            "threshold": 0.7729,
+            "far_percent": 0.88,
+            "frr_percent": 38.69,
+            "precision_percent": 76.01,
+            "recall_percent": 61.31
+          },
+          "at_far5_threshold": {
+            "threshold": 0.681,
+            "far_percent": 4.34,
+            "frr_percent": 10.67,
+            "precision_percent": 48.34,
+            "recall_percent": 89.33
+          }
+        },
+        "per_class": {
+          "biryani": {
+            "count": 16,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8082,
+            "mean_diff_similarity": 0.7378,
+            "margin": 0.0705
+          },
+          "burger": {
+            "count": 25,
+            "top1_accuracy": 92.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8751,
+            "mean_diff_similarity": 0.7437,
+            "margin": 0.1314
+          },
+          "chapati": {
+            "count": 24,
+            "top1_accuracy": 83.33,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7917,
+            "mean_diff_similarity": 0.7464,
+            "margin": 0.0454
+          },
+          "chicken_curry": {
+            "count": 75,
+            "top1_accuracy": 90.67,
+            "recall5_accuracy": 97.33,
+            "mean_same_similarity": 0.7399,
+            "mean_diff_similarity": 0.6747,
+            "margin": 0.0651
+          },
+          "chole_bhature": {
+            "count": 46,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7967,
+            "mean_diff_similarity": 0.6488,
+            "margin": 0.1478
+          },
+          "dal": {
+            "count": 19,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7699,
+            "mean_diff_similarity": 0.6876,
+            "margin": 0.0822
+          },
+          "dal_makhani": {
+            "count": 22,
+            "top1_accuracy": 86.36,
+            "recall5_accuracy": 95.45,
+            "mean_same_similarity": 0.7578,
+            "mean_diff_similarity": 0.7109,
+            "margin": 0.0469
+          },
+          "dhokla": {
+            "count": 33,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8182,
+            "mean_diff_similarity": 0.5198,
+            "margin": 0.2983
+          },
+          "dosa": {
+            "count": 32,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.819,
+            "mean_diff_similarity": 0.67,
+            "margin": 0.149
+          },
+          "fried_rice": {
+            "count": 26,
+            "top1_accuracy": 92.31,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8464,
+            "mean_diff_similarity": 0.7681,
+            "margin": 0.0783
+          },
+          "idli": {
+            "count": 22,
+            "top1_accuracy": 95.45,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7323,
+            "mean_diff_similarity": 0.5698,
+            "margin": 0.1625
+          },
+          "jalebi": {
+            "count": 41,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8436,
+            "mean_diff_similarity": 0.4869,
+            "margin": 0.3567
+          },
+          "kadai_paneer": {
+            "count": 25,
+            "top1_accuracy": 92.0,
+            "recall5_accuracy": 96.0,
+            "mean_same_similarity": 0.788,
+            "mean_diff_similarity": 0.7075,
+            "margin": 0.0805
+          },
+          "kathi_roll": {
+            "count": 40,
+            "top1_accuracy": 95.0,
+            "recall5_accuracy": 97.5,
+            "mean_same_similarity": 0.8497,
+            "mean_diff_similarity": 0.7464,
+            "margin": 0.1033
+          },
+          "momos": {
+            "count": 23,
+            "top1_accuracy": 95.65,
+            "recall5_accuracy": 95.65,
+            "mean_same_similarity": 0.7432,
+            "mean_diff_similarity": 0.5439,
+            "margin": 0.1993
+          },
+          "naan": {
+            "count": 48,
+            "top1_accuracy": 87.5,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8058,
+            "mean_diff_similarity": 0.7347,
+            "margin": 0.0712
+          },
+          "pakora": {
+            "count": 46,
+            "top1_accuracy": 97.83,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7888,
+            "mean_diff_similarity": 0.6007,
+            "margin": 0.1882
+          },
+          "paneer_curry": {
+            "count": 19,
+            "top1_accuracy": 47.37,
+            "recall5_accuracy": 78.95,
+            "mean_same_similarity": 0.7689,
+            "mean_diff_similarity": 0.7694,
+            "margin": -0.0004
+          },
+          "pani_puri": {
+            "count": 22,
+            "top1_accuracy": 95.45,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7247,
+            "mean_diff_similarity": 0.5717,
+            "margin": 0.153
+          },
+          "pav_bhaji": {
+            "count": 41,
+            "top1_accuracy": 100.0,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.8074,
+            "mean_diff_similarity": 0.6502,
+            "margin": 0.1572
+          },
+          "pizza": {
+            "count": 21,
+            "top1_accuracy": 95.24,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7897,
+            "mean_diff_similarity": 0.6526,
+            "margin": 0.1371
+          },
+          "samosa": {
+            "count": 18,
+            "top1_accuracy": 88.89,
+            "recall5_accuracy": 100.0,
+            "mean_same_similarity": 0.7935,
+            "mean_diff_similarity": 0.6769,
+            "margin": 0.1166
+          },
+          "vada_pav": {
+            "count": 19,
+            "top1_accuracy": 89.47,
+            "recall5_accuracy": 94.74,
+            "mean_same_similarity": 0.7516,
+            "mean_diff_similarity": 0.6526,
+            "margin": 0.099
+          }
+        }
+      },
+      "robustness_evaluation": {
+        "brightness_inc_30": {
+          "top1_accuracy": 91.75,
+          "recall_at_5": 98.01,
+          "mean_same_similarity": 0.7865,
+          "accuracy_retention_percent": 98.33
+        },
+        "brightness_dec_30": {
+          "top1_accuracy": 92.89,
+          "recall_at_5": 98.15,
+          "mean_same_similarity": 0.7931,
+          "accuracy_retention_percent": 99.55
+        },
+        "contrast_inc_30": {
+          "top1_accuracy": 92.6,
+          "recall_at_5": 98.44,
+          "mean_same_similarity": 0.7907,
+          "accuracy_retention_percent": 99.24
+        },
+        "contrast_dec_30": {
+          "top1_accuracy": 93.03,
+          "recall_at_5": 98.29,
+          "mean_same_similarity": 0.7935,
+          "accuracy_retention_percent": 99.7
+        },
+        "shadow_gradient_50": {
+          "top1_accuracy": 92.03,
+          "recall_at_5": 98.01,
+          "mean_same_similarity": 0.7847,
+          "accuracy_retention_percent": 98.63
+        },
+        "mild_blur_radius_2": {
+          "top1_accuracy": 91.32,
+          "recall_at_5": 97.44,
+          "mean_same_similarity": 0.7737,
+          "accuracy_retention_percent": 97.87
+        },
+        "rotation_plus_15": {
+          "top1_accuracy": 92.32,
+          "recall_at_5": 98.72,
+          "mean_same_similarity": 0.7839,
+          "accuracy_retention_percent": 98.94
+        },
+        "rotation_minus_15": {
+          "top1_accuracy": 92.75,
+          "recall_at_5": 98.44,
+          "mean_same_similarity": 0.7834,
+          "accuracy_retention_percent": 99.4
+        },
+        "combined_lighting_blur": {
+          "top1_accuracy": 93.03,
+          "recall_at_5": 98.29,
+          "mean_same_similarity": 0.7904,
+          "accuracy_retention_percent": 99.7
+        }
+      }
+    }
+  }
+}

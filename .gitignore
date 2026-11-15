@@ -49,6 +49,8 @@ data/staging/
 # Local User Data (runtime records)
 data/meal_log.csv
 data/user_profile.json
+data/feedback/
+data/reference_cache/
 
 # Model Weights and Checkpoints
 *.pth

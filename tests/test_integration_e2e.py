@@ -285,13 +285,18 @@ class TestEndToEndIntegration(unittest.TestCase):
         at.run(timeout=30)
 
         self.assertFalse(at.exception, f"Streamlit threw unexpected exception: {at.exception}")
-        self.assertEqual(len(at.title), 1)
-        self.assertEqual(len(at.subheader), 1)
-        self.assertEqual(len(at.success), 1)
-        self.assertEqual(len(at.file_uploader), 1)
+        # Obsolete banner is absent
+        self.assertEqual(len(at.success), 0)
+        all_markdown = " ".join([m.value for m in at.markdown])
+        self.assertNotIn("Phase 1 setup is complete", all_markdown)
         self.assertEqual(len(at.date_input), 1)
         self.assertGreaterEqual(len(at.metric), 7)
         self.assertTrue(any("Dashboard" in h.value for h in at.header))
+
+        # Switch to Recognize & Log Meal in sidebar
+        at.sidebar.radio[0].set_value("📸 Recognize & Log Meal").run(timeout=30)
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.file_uploader), 1)
         self.assertTrue(any("Recognition" in h.value for h in at.header))
 
 

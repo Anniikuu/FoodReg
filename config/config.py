@@ -48,4 +48,36 @@ CONFUSION_MATRIX_PATH = PROJECT_ROOT / "models" / "confusion_matrix.json"
 ERROR_ANALYSIS_PATH = PROJECT_ROOT / "models" / "error_analysis.json"
 EVALUATION_SUMMARY_PATH = PROJECT_ROOT / "models" / "evaluation_summary.json"
 
+# Phase 7.2: User Feedback and Developer Moderation Paths
+FEEDBACK_DIR = DATA_DIR / "feedback"
+FEEDBACK_PENDING_DIR = FEEDBACK_DIR / "pending"
+FEEDBACK_PENDING_IMAGES_DIR = FEEDBACK_PENDING_DIR / "images"
+FEEDBACK_PENDING_REGISTRY = FEEDBACK_PENDING_DIR / "pending_submissions.json"
+
+FEEDBACK_APPROVED_DIR = FEEDBACK_DIR / "approved"
+FEEDBACK_APPROVED_IMAGES_DIR = FEEDBACK_APPROVED_DIR / "images"
+FEEDBACK_APPROVED_MANIFEST = FEEDBACK_APPROVED_DIR / "approved_manifest.csv"
+
+MAX_FEEDBACK_IMAGE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+MAX_FEEDBACK_IMAGE_DIMENSION = 1024  # max width/height in px
+PENDING_SUBMISSION_MAX_AGE_DAYS = 60
+
+# Phase 7.3: DINOv2 Image Verification Paths & Thresholds
+REFERENCE_CACHE_DIR = DATA_DIR / "reference_cache"
+REFERENCE_EMBEDDINGS_PATH = REFERENCE_CACHE_DIR / "dinov2_reference_embeddings.npz"
+CALIBRATION_REPORT_PATH = (
+    PROJECT_ROOT / "experiments" / "phase7_similarity" / "verifier_calibration_report.json"
+)
+
+DINOV2_MODEL_NAME = "dinov2_vits14"
+DINOV2_EMBEDDING_DIM = 384
+DINOV2_EMBED_DIM = 384
+DINO_EMBEDDING_DIM = 384
+DINOV2_TARGET_REFS_PER_CLASS = 20
+DINOV2_MIN_REFERENCES = 3
+
+# Configurable verifier thresholds (calibrated conservatively on validation data)
+DINOV2_TAU_MATCH = 0.62
+DINOV2_TAU_MISMATCH = 0.47
+
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"

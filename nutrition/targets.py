@@ -42,6 +42,7 @@ def validate_profile_inputs(
     weight_kg: Union[int, float],
     activity_level: str,
     goal: str,
+    name: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Validate user profile inputs and return normalized values.
 
@@ -59,6 +60,8 @@ def validate_profile_inputs(
         One of: 'sedentary', 'light', 'moderate', 'active', 'very_active'.
     goal : str
         One of: 'lose_weight', 'maintain_weight', 'gain_weight'.
+    name : Optional[str]
+        Optional user display name.
 
     Returns
     -------
@@ -123,7 +126,16 @@ def validate_profile_inputs(
             f"Unsupported goal '{goal}'. Supported values: {sorted(GOAL_ADJUSTMENTS.keys())}"
         )
 
-    return {
+    # 7. Optional name validation
+    norm_name = None
+    if name is not None:
+        if not isinstance(name, str):
+            raise TypeError(f"name must be a string, got {type(name).__name__}")
+        stripped_name = name.strip()
+        if stripped_name:
+            norm_name = stripped_name
+
+    res = {
         "age_years": int(age_years),
         "sex": norm_sex,
         "height_cm": float(height_cm),
@@ -131,6 +143,10 @@ def validate_profile_inputs(
         "activity_level": norm_activity,
         "goal": norm_goal,
     }
+    if norm_name is not None:
+        res["name"] = norm_name
+
+    return res
 
 
 def calculate_bmr(
@@ -161,6 +177,7 @@ def calculate_user_targets(
     activity_level: str,
     goal: str,
     decimal_places: int = 2,
+    name: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Calculate deterministic BMR, TDEE, and daily calorie target.
 
@@ -180,6 +197,8 @@ def calculate_user_targets(
         'lose_weight', 'maintain_weight', or 'gain_weight'.
     decimal_places : int
         Rounding precision for calorie outputs (default: 2).
+    name : Optional[str]
+        Optional user display name.
 
     Returns
     -------
@@ -193,6 +212,7 @@ def calculate_user_targets(
         weight_kg=weight_kg,
         activity_level=activity_level,
         goal=goal,
+        name=name,
     )
 
     bmr = calculate_bmr(
@@ -244,6 +264,7 @@ def save_user_profile(
         weight_kg=profile_data["weight_kg"],
         activity_level=profile_data["activity_level"],
         goal=profile_data["goal"],
+        name=profile_data.get("name"),
     )
 
     payload = {
