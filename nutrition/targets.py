@@ -416,3 +416,99 @@ def get_daily_target_comparison(
         "summary": summary,
     }
 
+
+def get_default_meal_allocations(daily_target_kcal: float) -> Dict[str, float]:
+    """Compute default balanced calorie allocations based on daily calorie target.
+
+    Default distribution: Breakfast 20%, Lunch 35%, Dinner 35%, Snacks 10%.
+    Ensures exact numerical summation to the daily calorie target.
+    """
+    target = max(0.0, float(daily_target_kcal))
+    b = round(target * 0.20, 1)
+    l = round(target * 0.35, 1)
+    d = round(target * 0.35, 1)
+    s = round(max(0.0, target - (b + l + d)), 1)
+    return {
+        "breakfast": b,
+        "lunch": l,
+        "dinner": d,
+        "snacks": s,
+    }
+
+
+def get_meal_allocations(
+    profile_payload: Optional[Dict[str, Any]] = None,
+    profile_path: Optional[Path] = None,
+) -> Dict[str, float]:
+    """Retrieve saved meal calorie allocations or compute default based on target."""
+    if profile_payload is None:
+        profile_payload = load_user_profile(profile_path=profile_path)
+
+    if profile_payload is None:
+        return {"breakfast": 400.0, "lunch": 700.0, "dinner": 700.0, "snacks": 200.0}
+
+    daily_target = float(profile_payload.get("targets", {}).get("daily_calorie_target_kcal", 2000.0))
+    saved = profile_payload.get("meal_allocations")
+    if saved and isinstance(saved, dict):
+        try:
+            b = float(saved.get("breakfast", 0.0))
+            l = float(saved.get("lunch", 0.0))
+            d = float(saved.get("dinner", 0.0))
+            s = float(saved.get("snacks", 0.0))
+            if b >= 0 and l >= 0 and d >= 0 and s >= 0:
+                total = b + l + d + s
+                if total > 0:
+                    if abs(total - daily_target) <= 2.0:
+                        return {"breakfast": b, "lunch": l, "dinner": d, "snacks": s}
+                    # Target changed: scale custom proportions to new daily target
+                    prop_b = b / total
+                    prop_l = l / total
+                    prop_d = d / total
+                    new_b = round(daily_target * prop_b, 1)
+                    new_l = round(daily_target * prop_l, 1)
+                    new_d = round(daily_target * prop_d, 1)
+                    new_s = round(max(0.0, daily_target - (new_b + new_l + new_d)), 1)
+                    return {"breakfast": new_b, "lunch": new_l, "dinner": new_d, "snacks": new_s}
+        except (ValueError, TypeError):
+            pass
+
+    return get_default_meal_allocations(daily_target)
+
+
+def save_meal_allocations(
+    allocations: Dict[str, float],
+    profile_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Validate and persist customized meal calorie allocations to user profile JSON."""
+    profile_file = Path(profile_path) if profile_path is not None else USER_PROFILE_PATH
+    profile_payload = load_user_profile(profile_path=profile_file)
+    if profile_payload is None:
+        raise ValueError("Cannot save meal allocations: user profile does not exist.")
+
+    daily_target = float(profile_payload["targets"]["daily_calorie_target_kcal"])
+    req_keys = {"breakfast", "lunch", "dinner", "snacks"}
+    if not req_keys.issubset(allocations.keys()):
+        raise ValueError(f"Allocations must contain keys: {sorted(req_keys)}")
+
+    cleaned = {}
+    for k in req_keys:
+        val = float(allocations[k])
+        if val < 0:
+            raise ValueError(f"Allocation for '{k}' cannot be negative ({val} kcal).")
+        cleaned[k] = round(val, 1)
+
+    total_alloc = round(sum(cleaned.values()), 1)
+    if abs(total_alloc - daily_target) > 2.0:
+        raise ValueError(
+            f"Total meal allocations ({total_alloc} kcal) must equal the daily calorie target ({daily_target} kcal)."
+        )
+
+    profile_payload["meal_allocations"] = cleaned
+    profile_payload["updated_at"] = datetime.now().isoformat()
+
+    with open(profile_file, "w", encoding="utf-8") as f:
+        json.dump(profile_payload, f, indent=2)
+
+    return profile_payload
+
+

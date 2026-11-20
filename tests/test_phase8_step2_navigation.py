@@ -67,46 +67,45 @@ class TestPhase8Step2Navigation(unittest.TestCase):
 
         # Branding in markdown header
         all_markdown = " ".join([m.value for m in at.markdown])
-        self.assertIn("🥗 FoodReg", all_markdown)
+        self.assertIn("FoodReg", all_markdown)
         self.assertIn("Personalized Indian Food Recognition", all_markdown)
-        self.assertIn("v8.0", all_markdown)
 
         # Obsolete legacy setup banner is absent
         self.assertEqual(len(at.success), 0)
         self.assertNotIn("Phase 1 setup is complete", all_markdown)
 
     def test_03_four_navigation_sections_render(self) -> None:
-        """Verify all four navigation destinations exist in sidebar and switch sections."""
+        """Verify all navigation destinations exist in sidebar and switch sections."""
         app_path = PROJECT_ROOT / "app" / "main.py"
         at = AppTest.from_file(str(app_path))
         at.run(timeout=30)
         self.assertFalse(at.exception)
 
-        # Sidebar radio exists with 4 destinations
+        # Sidebar radio exists with 3 main destinations
         self.assertEqual(len(at.sidebar.radio), 1)
         radio = at.sidebar.radio[0]
         options = radio.options
-        self.assertEqual(len(options), 4)
-        self.assertIn("📊 Daily Dashboard", options)
-        self.assertIn("📸 Recognize & Log Meal", options)
-        self.assertIn("📋 Meal Diary & Analytics", options)
-        self.assertIn("⚙️ Profile & Goals", options)
+        self.assertEqual(len(options), 3)
+        self.assertIn("Daily Dashboard", options)
+        self.assertIn("Recognize & Log Meal", options)
+        self.assertIn("Meals", options)
 
         # In default view (Daily Dashboard), dashboard header is present
         self.assertTrue(any("Dashboard" in h.value for h in at.header))
 
         # Switch to Recognize & Log Meal
-        at.sidebar.radio[0].set_value("📸 Recognize & Log Meal").run(timeout=30)
+        at.sidebar.radio[0].set_value("Recognize & Log Meal").run(timeout=30)
         self.assertFalse(at.exception)
         self.assertTrue(any("Recognition" in h.value for h in at.header))
 
-        # Switch to Meal Diary & Analytics
-        at.sidebar.radio[0].set_value("📋 Meal Diary & Analytics").run(timeout=30)
+        # Switch to Meals
+        at.sidebar.radio[0].set_value("Meals").run(timeout=30)
         self.assertFalse(at.exception)
-        self.assertTrue(any("Meal Diary" in h.value for h in at.header))
+        self.assertTrue(any("Meals" in h.value or "Meal Diary" in h.value for h in at.header))
 
-        # Switch to Profile & Goals
-        at.sidebar.radio[0].set_value("⚙️ Profile & Goals").run(timeout=30)
+        # Switch to Profile & Goals via bottom account area
+        profile_btn = [b for b in at.sidebar.button if b.key == "btn_nav_profile_goals"][0]
+        profile_btn.click().run(timeout=30)
         self.assertFalse(at.exception)
         self.assertTrue(any("Profile & Goals" in h.value for h in at.header))
 
@@ -131,7 +130,7 @@ class TestPhase8Step2Navigation(unittest.TestCase):
         at.run(timeout=30)
 
         # Switch to Recognize section
-        at.sidebar.radio[0].set_value("📸 Recognize & Log Meal").run(timeout=30)
+        at.sidebar.radio[0].set_value("Recognize & Log Meal").run(timeout=30)
 
         # Upload image
         at.file_uploader[0].upload("food.jpg", self.test_img_bytes).run(timeout=30)
@@ -158,7 +157,7 @@ class TestPhase8Step2Navigation(unittest.TestCase):
         at.run(timeout=30)
 
         # Switch to Recognize section
-        at.sidebar.radio[0].set_value("📸 Recognize & Log Meal").run(timeout=30)
+        at.sidebar.radio[0].set_value("Recognize & Log Meal").run(timeout=30)
 
         # Upload image
         at.file_uploader[0].upload("food.jpg", self.test_img_bytes).run(timeout=30)

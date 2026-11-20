@@ -47,6 +47,7 @@ from app.main import render_daily_nutrition_dashboard, render_meal_diary_section
 from nutrition.tracker import (
     add_meal_record,
     delete_meal_record,
+    delete_meal_records,
     get_all_meal_records,
     get_available_dates,
     get_daily_nutrition_summary,
@@ -363,9 +364,9 @@ class TestPhase8Step5MealDiaryAnalytics(unittest.TestCase):
             # Click delete prompt
             del_btns[0].click().run(timeout=30)
 
-            # Warning confirmation appears with food name and portion
-            warnings = [w.value for w in at.warning]
-            self.assertTrue(any("Burger" in w and "150g" in w for w in warnings))
+            # Warning confirmation appears with food name and portion (supports in-card alert or st.warning)
+            confirm_texts = [w.value for w in at.warning] + [m.value for m in at.markdown]
+            self.assertTrue(any("Burger" in w and "150g" in w for w in confirm_texts))
 
             # Confirm and Cancel buttons appear
             confirm_key = f"btn_confirm_delete_{r2['record_id']}"
@@ -407,6 +408,87 @@ class TestPhase8Step5MealDiaryAnalytics(unittest.TestCase):
             records = get_all_meal_records(log_path=self.test_log_path)
             self.assertEqual(len(records), 1)
             self.assertEqual(records[0]["record_id"], r["record_id"])
+
+    def test_17_checkbox_in_front_of_each_meal_box(self) -> None:
+        """Verify each meal card box renders with an associated checkbox in front of it."""
+        r1 = add_meal_record("biryani", 200.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
+        r2 = add_meal_record("idli", 100.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
+
+        with patch("config.config.MEAL_LOG_PATH", self.test_log_path), patch("nutrition.tracker.MEAL_LOG_PATH", self.test_log_path):
+            app_path = PROJECT_ROOT / "app" / "main.py"
+            at = AppTest.from_file(str(app_path))
+            at.run(timeout=30)
+
+            # Checkbox exists for each meal
+            chk_keys = [c.key for c in at.checkbox]
+            self.assertIn(f"chk_meal_{r1['record_id']}", chk_keys)
+            self.assertIn(f"chk_meal_{r2['record_id']}", chk_keys)
+
+    def test_18_batch_delete_multiple_meals(self) -> None:
+        """Verify selecting multiple meals via their checkboxes and confirming batch deletion deletes only the selected records."""
+        r1 = add_meal_record("biryani", 200.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
+        r2 = add_meal_record("dosa", 150.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
+        r3 = add_meal_record("burger", 120.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
+
+        with patch("config.config.MEAL_LOG_PATH", self.test_log_path), patch("nutrition.tracker.MEAL_LOG_PATH", self.test_log_path):
+            app_path = PROJECT_ROOT / "app" / "main.py"
+            at = AppTest.from_file(str(app_path))
+            at.run(timeout=30)
+
+            # Select r1 and r3 via their checkboxes
+            chk_r1 = [c for c in at.checkbox if c.key == f"chk_meal_{r1['record_id']}"][0]
+            chk_r3 = [c for c in at.checkbox if c.key == f"chk_meal_{r3['record_id']}"][0]
+
+            chk_r1.check().run(timeout=30)
+            chk_r3 = [c for c in at.checkbox if c.key == f"chk_meal_{r3['record_id']}"][0]
+            chk_r3.check().run(timeout=30)
+
+            # Batch delete prompt button appears
+            batch_btn = [b for b in at.button if b.key == "btn_batch_delete_prompt"]
+            self.assertEqual(len(batch_btn), 1)
+            self.assertTrue(
+                "Delete Selected (2)" in batch_btn[0].label
+                or "Delete (2)" in batch_btn[0].label
+            )
+
+            # Click batch delete prompt
+            batch_btn[0].click().run(timeout=30)
+
+            # Confirm button appears
+            confirm_batch_btn = [b for b in at.button if b.key == "btn_confirm_batch_delete"]
+            self.assertEqual(len(confirm_batch_btn), 1)
+
+            # Click confirm delete
+            confirm_batch_btn[0].click().run(timeout=30)
+
+            # Verify only r2 (dosa) remains in the meal log
+            remaining = get_all_meal_records(log_path=self.test_log_path)
+            self.assertEqual(len(remaining), 1)
+            self.assertEqual(remaining[0]["record_id"], r2["record_id"])
+
+    def test_19_delete_meal_records_unit(self) -> None:
+        """Verify delete_meal_records deletes multiple records atomically and handles edge cases."""
+        r1 = add_meal_record("biryani", 200.0, date="2026-11-16", log_path=self.test_log_path)["record"]
+        r2 = add_meal_record("dosa", 150.0, date="2026-11-16", log_path=self.test_log_path)["record"]
+        r3 = add_meal_record("idli", 100.0, date="2026-11-16", log_path=self.test_log_path)["record"]
+
+        # Empty list handling
+        res_empty = delete_meal_records([], log_path=self.test_log_path)
+        self.assertFalse(res_empty["success"])
+
+        # Invalid IDs handling
+        res_inv = delete_meal_records(["non_existent_1", "non_existent_2"], log_path=self.test_log_path)
+        self.assertFalse(res_inv["success"])
+
+        # Delete r1 and r2
+        res_del = delete_meal_records([r1["record_id"], r2["record_id"]], log_path=self.test_log_path)
+        self.assertTrue(res_del["success"])
+        self.assertEqual(res_del["deleted_count"], 2)
+
+        # Verify only r3 remains
+        remaining = get_all_meal_records(log_path=self.test_log_path)
+        self.assertEqual(len(remaining), 1)
+        self.assertEqual(remaining[0]["record_id"], r3["record_id"])
 
 
 if __name__ == "__main__":

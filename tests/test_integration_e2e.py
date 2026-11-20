@@ -294,7 +294,7 @@ class TestEndToEndIntegration(unittest.TestCase):
         self.assertTrue(any("Dashboard" in h.value for h in at.header))
 
         # Switch to Recognize & Log Meal in sidebar
-        at.sidebar.radio[0].set_value("📸 Recognize & Log Meal").run(timeout=30)
+        at.sidebar.radio[0].set_value("Recognize & Log Meal").run(timeout=30)
         self.assertFalse(at.exception)
         self.assertEqual(len(at.file_uploader), 1)
         self.assertTrue(any("Recognition" in h.value for h in at.header))

@@ -54,12 +54,18 @@ class TestPhase8Step4Recognition(unittest.TestCase):
         cls.test_img2_bytes = buf2.getvalue()
 
     def setUp(self) -> None:
-        """Create isolated temporary directory for meal logs."""
+        """Create isolated temporary directory for meal logs and patch config to guarantee production safety."""
         self.temp_dir = tempfile.mkdtemp()
         self.test_log_path = Path(self.temp_dir) / "test_meal_log.csv"
+        self._cfg_patcher = patch("config.config.MEAL_LOG_PATH", self.test_log_path)
+        self._cfg_patcher.start()
+        self._trk_patcher = patch("nutrition.tracker.MEAL_LOG_PATH", self.test_log_path)
+        self._trk_patcher.start()
 
     def tearDown(self) -> None:
-        """Clean up temporary directory."""
+        """Clean up patches and temporary directory."""
+        self._trk_patcher.stop()
+        self._cfg_patcher.stop()
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     # -------------------------------------------------------------------------
@@ -243,6 +249,10 @@ class TestPhase8Step4Recognition(unittest.TestCase):
                     if confirm_btns:
                         confirm_btns[0].click().run(timeout=30)
 
+                    # Select a mandatory meal category
+                    if len(at.pills) > 0:
+                        at.pills[0].select("Lunch").run(timeout=30)
+
                     # Portion input and Log Meal must be present and active
                     self.assertEqual(len(at.number_input), 1)
                     log_btns = [b for b in at.button if b.label == "Log Meal"]
@@ -353,6 +363,9 @@ class TestPhase8Step4Recognition(unittest.TestCase):
         confirm_btns = [b for b in at.button if b.key == "btn_confirm_correction"]
         if confirm_btns:
             confirm_btns[0].click().run(timeout=30)
+
+        if len(at.pills) > 0:
+            at.pills[0].select("Lunch").run(timeout=30)
 
         log_btn = [b for b in at.button if b.label == "Log Meal"][0]
 
@@ -481,6 +494,121 @@ class TestPhase8Step4Recognition(unittest.TestCase):
             # Upload different image -> fresh inference triggered!
             at.file_uploader[0].upload("img2.jpg", self.test_img2_bytes).run(timeout=30)
             self.assertEqual(call_count[0], 2)
+
+    # -------------------------------------------------------------------------
+    # 12. Direct Sidebar Navigation Requires Category Selection
+    # -------------------------------------------------------------------------
+    def test_12_direct_sidebar_navigation_requires_category_selection(self) -> None:
+        """Verify direct navigation to Recognition leaves category unselected by default."""
+        app_path = PROJECT_ROOT / "app" / "main.py"
+        at = AppTest.from_file(str(app_path))
+        at.session_state["app_navigation_destination"] = "Daily Dashboard"
+        at.run(timeout=30)
+        self.assertFalse(at.exception)
+
+        # Navigate directly to Recognize & Log Meal via sidebar
+        at.sidebar.radio[0].set_value("Recognize & Log Meal").run(timeout=30)
+        self.assertFalse(at.exception)
+
+        # Category pills must be present and initially unselected (None)
+        self.assertTrue(len(at.pills) >= 1)
+        self.assertIsNone(at.pills[0].value)
+        self.assertIsNone(at.session_state.get("selected_meal_category"))
+
+        # Clear required notice must be visible
+        all_markdown = " ".join([m.value for m in at.markdown])
+        self.assertIn("Required: Please select a category", all_markdown)
+
+    # -------------------------------------------------------------------------
+    # 13. Logging is Blocked When No Category is Selected
+    # -------------------------------------------------------------------------
+    def test_13_logging_blocked_when_no_category_selected(self) -> None:
+        """Verify Log Meal button is disabled and prevents saving when category is not selected."""
+        app_path = PROJECT_ROOT / "app" / "main.py"
+        at = AppTest.from_file(str(app_path))
+        at.run(timeout=30)
+
+        at.file_uploader[0].upload("food.jpg", self.test_img_bytes).run(timeout=30)
+        at.selectbox[0].select("biryani").run(timeout=30)
+        confirm_btns = [b for b in at.button if b.key == "btn_confirm_correction"]
+        if confirm_btns:
+            confirm_btns[0].click().run(timeout=30)
+
+        # Category remains unselected
+        self.assertIsNone(at.pills[0].value)
+
+        # Log Meal button must be disabled
+        log_btns = [b for b in at.button if b.label == "Log Meal"]
+        self.assertEqual(len(log_btns), 1)
+        self.assertTrue(log_btns[0].disabled)
+
+        # Verified that user cannot log without category, and no meal was saved
+        self.assertIsNone(at.session_state.get("last_logged_meal"))
+        self.assertTrue(any("select a meal category" in el.value.lower() for el in list(at.info) + list(at.warning)))
+
+    # -------------------------------------------------------------------------
+    # 14. All Four Categories Can Be Selected and Changed Before Logging
+    # -------------------------------------------------------------------------
+    def test_14_all_four_categories_selectable_and_changeable(self) -> None:
+        """Verify all four categories (Breakfast, Lunch, Dinner, Snacks) can be selected and switched."""
+        app_path = PROJECT_ROOT / "app" / "main.py"
+        at = AppTest.from_file(str(app_path))
+        at.run(timeout=30)
+
+        categories = ["Breakfast", "Lunch", "Dinner", "Snacks"]
+        for cat in categories:
+            with self.subTest(category=cat):
+                at.pills[0].select(cat).run(timeout=30)
+                self.assertFalse(at.exception)
+                self.assertEqual(at.pills[0].value, cat)
+                self.assertEqual(at.session_state.get("selected_meal_category"), cat)
+                all_markdown = " ".join([m.value for m in at.markdown])
+                self.assertIn("Selected Category:</span>", all_markdown)
+                self.assertIn(cat, all_markdown)
+
+    # -------------------------------------------------------------------------
+    # 15. Meal Logging Stores the Selected Category
+    # -------------------------------------------------------------------------
+    def test_15_meal_logging_stores_selected_category(self) -> None:
+        """Verify meal logging successfully persists the exact selected meal category."""
+        app_path = PROJECT_ROOT / "app" / "main.py"
+        at = AppTest.from_file(str(app_path))
+        at.session_state["meal_log_path"] = self.test_log_path
+        at.run(timeout=30)
+
+        at.file_uploader[0].upload("food.jpg", self.test_img_bytes).run(timeout=30)
+        at.selectbox[0].select("biryani").run(timeout=30)
+        confirm_btns = [b for b in at.button if b.key == "btn_confirm_correction"]
+        if confirm_btns:
+            confirm_btns[0].click().run(timeout=30)
+
+        # Select Dinner
+        at.pills[0].select("Dinner").run(timeout=30)
+        log_btn = [b for b in at.button if b.label == "Log Meal"][0]
+        self.assertFalse(log_btn.disabled)
+
+        log_btn.click().run(timeout=30)
+        self.assertFalse(at.exception)
+
+        # Verify session state and persisted record contain 'dinner'
+        logged = at.session_state.get("last_logged_meal")
+        self.assertIsNotNone(logged)
+        self.assertEqual(logged.get("meal_category"), "dinner")
+
+    # -------------------------------------------------------------------------
+    # 16. Preselected Category State Preparation (Step 5 Preparation)
+    # -------------------------------------------------------------------------
+    def test_16_preselected_category_from_session_state(self) -> None:
+        """Verify passing preselected_meal_category initializes the selector without default silencing."""
+        app_path = PROJECT_ROOT / "app" / "main.py"
+        at = AppTest.from_file(str(app_path))
+        at.session_state["preselected_meal_category"] = "breakfast"
+        at.run(timeout=30)
+        self.assertFalse(at.exception)
+
+        # Selector must be initialized to Breakfast
+        self.assertEqual(at.pills[0].value, "Breakfast")
+        self.assertEqual(at.session_state.get("selected_meal_category"), "Breakfast")
 
 
 if __name__ == "__main__":

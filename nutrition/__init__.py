@@ -26,6 +26,8 @@ from nutrition.targets import (
 )
 from nutrition.tracker import (
     add_meal_record,
+    delete_meal_record,
+    delete_meal_records,
     get_all_meal_records,
     get_daily_nutrition_summary,
     get_meal_records_for_date,
@@ -36,6 +38,8 @@ __all__ = [
     "get_food_nutrition_record",
     "load_nutrition_database",
     "add_meal_record",
+    "delete_meal_record",
+    "delete_meal_records",
     "get_all_meal_records",
     "get_daily_nutrition_summary",
     "get_meal_records_for_date",
