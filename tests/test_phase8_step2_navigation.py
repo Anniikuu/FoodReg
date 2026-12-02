@@ -176,6 +176,13 @@ class TestPhase8Step2Navigation(unittest.TestCase):
         # Nutrition metrics are visible
         self.assertTrue(any("Estimated Nutrition" in el.value for el in at.markdown))
 
+        # Select mandatory category if pills present
+        if len(at.pills) > 0:
+            at.pills[0].select("Breakfast").run(timeout=30)
+        else:
+            at.session_state["selected_meal_category"] = "Breakfast"
+            at.run(timeout=30)
+
         # Log Meal
         log_btn = [b for b in at.button if b.label == "Log Meal"][0]
         log_btn.click().run(timeout=30)

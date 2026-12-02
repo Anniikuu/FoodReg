@@ -250,9 +250,9 @@ class TestPhase8Step7UIFixes(unittest.TestCase):
         self.assertNotIn("Idli", all_md_updated)
 
     def test_06_meals_page_left_aligned_toolbar_and_batch_delete(self) -> None:
-        """Verify meals toolbar actions are left-aligned and batch delete removes selected meals."""
-        r1 = add_meal_record("dal", 150.0, date="2026-11-16", log_path=self.test_log_path)["record"]
-        r2 = add_meal_record("samosa", 80.0, date="2026-11-16", log_path=self.test_log_path)["record"]
+        """Verify meals toolbar actions and batch delete removes selected meals."""
+        r1 = add_meal_record("dal", 150.0, date="2026-11-16", meal_category="lunch", log_path=self.test_log_path)["record"]
+        r2 = add_meal_record("samosa", 80.0, date="2026-11-16", meal_category="lunch", log_path=self.test_log_path)["record"]
 
         app_path = PROJECT_ROOT / "app" / "main.py"
         at = AppTest.from_file(str(app_path))
@@ -264,24 +264,23 @@ class TestPhase8Step7UIFixes(unittest.TestCase):
         at.run(timeout=30)
         self.assertFalse(at.exception)
 
-        # Select All button exists
-        select_all_btn = at.button(key="btn_toggle_select_all_meals")
-        self.assertEqual(select_all_btn.label, "Select All")
+        # Select All checkbox exists for lunch
+        select_all_chk = at.checkbox(key="chk_select_all_lunch")
+        self.assertEqual(select_all_chk.label, "Select all")
 
-        # Select all meals
-        select_all_btn.click().run(timeout=30)
+        # Select all lunch meals
+        select_all_chk.check().run(timeout=30)
         self.assertFalse(at.exception)
 
-        # Batch delete button appears
-        batch_del_btn = at.button(key="btn_batch_delete_prompt")
-        self.assertIn("Delete Selected (2)", batch_del_btn.label)
+        # Batch delete button appears for lunch
+        batch_del_btn = at.button(key="btn_batch_delete_prompt_lunch")
 
         # Click batch delete prompt
         batch_del_btn.click().run(timeout=30)
         self.assertFalse(at.exception)
 
         # Confirm batch delete
-        at.button(key="btn_confirm_batch_delete").click().run(timeout=30)
+        at.button(key="btn_confirm_batch_delete_lunch").click().run(timeout=30)
         self.assertFalse(at.exception)
 
         # Meals are deleted

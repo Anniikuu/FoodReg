@@ -166,6 +166,7 @@ class TestPhase8Step4Recognition(unittest.TestCase):
         self.assertTrue(any("Label correction confirmed" in s.value for s in at.success))
         self.assertEqual(at.session_state["selected_food_class"], new_class)
         self.assertEqual(len(at.number_input), 1)
+        self.assertGreaterEqual(len(at.number_input), 1)
         self.assertEqual(len([b for b in at.button if b.label == "Log Meal"]), 1)
 
     # -------------------------------------------------------------------------
@@ -255,6 +256,7 @@ class TestPhase8Step4Recognition(unittest.TestCase):
 
                     # Portion input and Log Meal must be present and active
                     self.assertEqual(len(at.number_input), 1)
+                    self.assertGreaterEqual(len(at.number_input), 1)
                     log_btns = [b for b in at.button if b.label == "Log Meal"]
                     self.assertEqual(len(log_btns), 1)
 

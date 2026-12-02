@@ -13,7 +13,7 @@ import sys
 import threading
 import textwrap
 import traceback
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 import uuid
 
 # Ensure project root is in sys.path for direct module execution
@@ -229,9 +229,11 @@ def render_food_recognition_section(
     col_img, col_pred = st.columns([1, 1], gap="medium")
 
     with col_img:
+        st.markdown('<div class="calc-recog-preview-card"></div>', unsafe_allow_html=True)
         st.image(image, caption="Uploaded Image", use_container_width=True)
 
     with col_pred:
+        st.markdown('<div class="calc-recog-pred-card"></div>', unsafe_allow_html=True)
         st.markdown(f"**Predicted Food:** {pred_display_name} (`{cname_predicted}`)")
         st.markdown(f"**Confidence:** {confidence_pct:.1f}%")
 
@@ -592,42 +594,8 @@ def render_food_recognition_section(
                         st.success(f"{fb_res['message']}")
                     else:
                         st.warning(f"{fb_res['message']}")
-            st.session_state["feedback_submitted_keys"] = set()
 
-        if feedback_key in st.session_state["feedback_submitted_keys"]:
-            st.info("Feedback submitted for this correction. Thank you for your contribution!")
-        else:
-            consent = st.checkbox(
-                "I consent to sharing this food image and corrected label for model review and dataset curation.",
-                key=f"consent_{feedback_key}",
-            )
-            submit_fb_btn = st.button(
-                "Submit Feedback for Developer Review",
-                key=f"btn_fb_{feedback_key}",
-            )
-            if submit_fb_btn:
-                if not consent:
-                    st.warning("Please check the consent box before submitting feedback.")
-                else:
-                    fb_res = submit_feedback(
-                        image_input=image_bytes,
-                        predicted_canonical_class=cname_predicted,
-                        predicted_confidence=pred["confidence"],
-                        user_canonical_class=selected_cname,
-                        client_session_id=st.session_state.get("client_session_id"),
-                        consent_given=consent,
-                        dinov2_similarity=(
-                            dinov2_result.get("similarity_score") if dinov2_result else None
-                        ),
-                        dinov2_outcome=(
-                            dinov2_result.get("outcome") if dinov2_result else None
-                        ),
-                    )
-                    if fb_res.get("success"):
-                        st.session_state["feedback_submitted_keys"].add(feedback_key)
-                        st.success(f"{fb_res['message']}")
-                    else:
-                        st.warning(f"{fb_res['message']}")
+
 
 
 @st.cache_data(max_entries=128)
@@ -880,7 +848,7 @@ def render_daily_nutrition_dashboard(
     with col_hero_cal:
         with st.container(border=True):
             st.markdown(
-                '<div style="font-size: 0.95rem; font-weight: 700; color: #1E293B; margin-bottom: 0.35rem;">Calories Consumed</div>',
+                '<div class="calc-hero-cal-card"></div><div style="font-size: 0.95rem; font-weight: 700; color: #1E293B; margin-bottom: 0.35rem;">Calories Consumed</div>',
                 unsafe_allow_html=True,
             )
 
@@ -936,6 +904,7 @@ def render_daily_nutrition_dashboard(
         with st.container(border=True):
             st.markdown(
                 """
+                <div class="calc-hero-macro-card"></div>
                 <div style="font-size: 0.95rem; font-weight: 700; color: #1E293B; margin-bottom: 0.75rem;">
                     Daily Nutrition
                 </div>
@@ -1323,7 +1292,7 @@ def _render_meal_category_box(
         st.markdown(
             f"""
             <div class="calc-cat-box-header" style="margin-bottom: 0.65rem;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 4px;">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
                         <span style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background-color: {cat_icon_bg};">
                             {cat_icon_svg}
@@ -1342,7 +1311,7 @@ def _render_meal_category_box(
 
         # Independent Category Selection & Bulk Delete Toolbar
         if cat_meals:
-            col_sel_left, col_sel_right = st.columns([0.42, 0.58], vertical_alignment="center")
+            col_sel_left, col_sel_right = st.columns([0.48, 0.52], vertical_alignment="center")
 
             all_cat_selected = (cat_selected_cnt == len(cat_meals) and len(cat_meals) > 0)
             st.session_state[f"chk_select_all_{cat_key}"] = all_cat_selected
@@ -1453,7 +1422,7 @@ def _render_snacks_category_box(
         st.markdown(
             f"""
             <div class="calc-snacks-box-header" style="margin-bottom: 0.65rem;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 4px;">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
                         <span style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background-color: {cat_icon_bg};">
                             {cat_icon_svg}
@@ -1644,6 +1613,7 @@ def render_meal_diary_section(
     # 1. Date Selector: Centered with Previous and Next Day arrows
     col_sp1, col_date_center, col_sp2 = st.columns([1.5, 2.0, 1.5], vertical_alignment="center")
     with col_date_center:
+        st.markdown('<div class="calc-meals-date-center"></div>', unsafe_allow_html=True)
         try:
             date_display = datetime.strptime(active_date_str, "%Y-%m-%d").strftime("%A, %B %d, %Y")
         except ValueError:
@@ -2966,7 +2936,7 @@ def inject_custom_css() -> None:
         }
 
         /* Category Bulk Delete Toolbar & Button Alignment */
-        div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_batch_delete_prompt_"]) {
+        div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_batch_delete_prompt_"]) {
             display: flex !important;
             flex-direction: row !important;
             align-items: center !important;
@@ -2976,7 +2946,7 @@ def inject_custom_css() -> None:
             width: 100% !important;
         }
 
-        div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_batch_delete_prompt_"]) > div:first-child {
+        div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_batch_delete_prompt_"]) > div:first-child {
             flex: 1 1 auto !important;
             width: auto !important;
             display: flex !important;
@@ -2984,7 +2954,7 @@ def inject_custom_css() -> None:
             justify-content: flex-end !important;
         }
 
-        div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_batch_delete_prompt_"]) > div:last-child {
+        div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_batch_delete_prompt_"]) > div:last-child {
             flex: 0 0 44px !important;
             width: 44px !important;
             max-width: 44px !important;
@@ -3079,8 +3049,8 @@ def inject_custom_css() -> None:
         }
 
         /* Dashboard & Meals Date Stepper Navigation & Alignment */
-        div[data-testid="stHorizontalBlock"]:has(.st-key-dash_date_input),
-        div[data-testid="stHorizontalBlock"]:has(.st-key-diary_date_filter_input) {
+        div[data-testid="stColumn"] div[data-testid="stHorizontalBlock"]:has(.st-key-dash_date_input),
+        div[data-testid="stColumn"] div[data-testid="stHorizontalBlock"]:has(.st-key-diary_date_filter_input) {
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
@@ -3219,6 +3189,306 @@ def inject_custom_css() -> None:
             color: #64748B !important;
             display: block !important;
         }
+
+        /* =========================================================================
+           Phase 8 Step 8: Comprehensive Responsive Design Breakpoints
+           (Desktop >= 992px, Tablet 641px - 991px, Mobile <= 640px)
+           ========================================================================= */
+
+        /* 0. Mobile Container Optimization */
+        @media (max-width: 640px) {
+            .block-container {
+                padding-top: 0.75rem !important;
+                padding-bottom: 2rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+        }
+
+        /* 1. Sidebar Responsiveness */
+        [data-testid="stSidebar"] [data-testid="stRadioOption"] p,
+        [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > label p {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 180px !important;
+        }
+
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlockBorderWrapper"]:has(div[data-testid="stPopover"]) {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        @media (min-width: 641px) and (max-width: 991px) {
+            section[data-testid="stSidebar"] {
+                width: 250px !important;
+                min-width: 250px !important;
+                max-width: 250px !important;
+            }
+        }
+
+        /* 2. Dashboard Responsiveness */
+        @media (max-width: 991px) {
+            /* Dashboard Header & Date Stepper */
+            div[data-testid="stHorizontalBlock"]:has(#daily-nutrition-dashboard) {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(#daily-nutrition-dashboard) > div[data-testid="stColumn"] {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(#daily-nutrition-dashboard) div[data-testid="stHorizontalBlock"]:has(.st-key-dash_date_input) {
+                justify-content: flex-start !important;
+            }
+
+            /* Dashboard Hero Row: Calorie Consumption & Daily Nutrition cards stack */
+            div[data-testid="stHorizontalBlock"]:has(.calc-hero-cal-card) {
+                flex-direction: column !important;
+                gap: 1rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-hero-cal-card) > div[data-testid="stColumn"] {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+        }
+
+        /* Today's Meals Cards:
+           Tablet (641px - 991px): 2x2 grid (50% each)
+           Mobile (<= 640px): 1-column vertical stack (100% each) */
+        @media (min-width: 641px) and (max-width: 991px) {
+            div[data-testid="stHorizontalBlock"]:has(.calc-dash-cat-card) {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 1rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-dash-cat-card) > div[data-testid="stColumn"] {
+                flex: 0 0 calc(50% - 0.5rem) !important;
+                min-width: calc(50% - 0.5rem) !important;
+                max-width: calc(50% - 0.5rem) !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            div[data-testid="stHorizontalBlock"]:has(.calc-dash-cat-card) {
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: nowrap !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-dash-cat-card) > div[data-testid="stColumn"] {
+                flex: 0 0 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+        }
+
+        /* Recent Meals row flex wrapping */
+        .foodreg-meal-item {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+
+        /* 3. Meals Page Responsiveness */
+        @media (max-width: 991px) {
+            /* Date Stepper full width on smaller screens */
+            div[data-testid="stHorizontalBlock"]:has(.calc-meals-date-center) > div[data-testid="stColumn"]:first-child,
+            div[data-testid="stHorizontalBlock"]:has(.calc-meals-date-center) > div[data-testid="stColumn"]:last-child {
+                display: none !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-meals-date-center) > div[data-testid="stColumn"]:nth-child(2) {
+                flex: 0 0 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.st-key-diary_date_filter_input) {
+                justify-content: center !important;
+            }
+        }
+
+        /* Meals 3 Main Boxes:
+           Tablet (641px - 991px): 2 columns (Breakfast, Lunch on top row 50% each; Dinner full width 100% below)
+           Mobile (<= 640px): 1-column vertical stack (100% each) */
+        @media (min-width: 641px) and (max-width: 991px) {
+            div[data-testid="stHorizontalBlock"]:has(.calc-cat-box-header) {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 1rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-cat-box-header) > div[data-testid="stColumn"]:nth-child(1),
+            div[data-testid="stHorizontalBlock"]:has(.calc-cat-box-header) > div[data-testid="stColumn"]:nth-child(2) {
+                flex: 0 0 calc(50% - 0.5rem) !important;
+                min-width: calc(50% - 0.5rem) !important;
+                max-width: calc(50% - 0.5rem) !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-cat-box-header) > div[data-testid="stColumn"]:nth-child(3) {
+                flex: 0 0 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            div[data-testid="stHorizontalBlock"]:has(.calc-cat-box-header) {
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: nowrap !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-cat-box-header) > div[data-testid="stColumn"] {
+                flex: 0 0 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+        }
+
+        /* Snacks category cards wrapping */
+        @media (min-width: 641px) and (max-width: 991px) {
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.calc-snacks-box-header) div[data-testid="stHorizontalBlock"] {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.calc-snacks-box-header) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                flex: 0 0 calc(50% - 0.375rem) !important;
+                min-width: calc(50% - 0.375rem) !important;
+                max-width: calc(50% - 0.375rem) !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.calc-snacks-box-header) div[data-testid="stHorizontalBlock"] {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 0.5rem !important;
+            }
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.calc-snacks-box-header) div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                flex: 0 0 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+        }
+
+        /* Food Card Touch-Device Accessibility:
+           Cross delete ✕ has opacity: 0.75 by default on touch / small screens,
+           brightening to opacity: 1 on active/tap/focus */
+        @media (hover: none), (max-width: 768px) {
+            div[class*="st-key-btn_delete_prompt_"] button {
+                opacity: 0.75 !important;
+            }
+            div[class*="st-key-btn_delete_prompt_"] button:active,
+            div[class*="st-key-btn_delete_prompt_"] button:focus {
+                opacity: 1 !important;
+                color: #EF4444 !important;
+                background-color: #FEE2E2 !important;
+            }
+        }
+
+        /* Category Toolbar Alignment */
+        div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-chk_select_all_"]) {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            gap: 4px !important;
+        }
+
+        div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-chk_select_all_"]) > div[data-testid="stColumn"]:first-child {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
+
+        div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-chk_select_all_"]) > div[data-testid="stColumn"]:last-child {
+            flex: 0 0 auto !important;
+            width: auto !important;
+        }
+
+        /* 4. Recognition Page Responsiveness */
+        @media (max-width: 991px) {
+            div[data-testid="stHorizontalBlock"]:has(.calc-recog-preview-card) {
+                flex-direction: column !important;
+                gap: 1rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.calc-recog-preview-card) > div[data-testid="stColumn"] {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+        }
+
+        /* 5 Editable Nutrition Fields */
+        @media (min-width: 481px) and (max-width: 991px) {
+            div[data-testid="stHorizontalBlock"]:has(.st-key-nutr_cals_100g) {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.st-key-nutr_cals_100g) > div[data-testid="stColumn"] {
+                flex: 0 0 calc(33.333% - 0.5rem) !important;
+                min-width: calc(33.333% - 0.5rem) !important;
+                max-width: calc(33.333% - 0.5rem) !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            div[data-testid="stHorizontalBlock"]:has(.st-key-nutr_cals_100g) {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 0.5rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.st-key-nutr_cals_100g) > div[data-testid="stColumn"] {
+                flex: 0 0 calc(50% - 0.25rem) !important;
+                min-width: calc(50% - 0.25rem) !important;
+                max-width: calc(50% - 0.25rem) !important;
+            }
+        }
+
+        /* 5 Estimated Nutrition Metrics */
+        @media (max-width: 768px) {
+            div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] [data-testid="stMetric"]) {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 0.5rem !important;
+            }
+        }
+
+        /* 5. Profile & Goals Responsiveness */
+        @media (max-width: 640px) {
+            div[data-testid="stHorizontalBlock"]:has(.foodreg-profile-hero) {
+                flex-direction: column !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(.foodreg-profile-hero) > div[data-testid="stColumn"] {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+            .foodreg-profile-hero {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] p strong) {
+                flex-direction: column !important;
+                gap: 0.5rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] p strong) > div[data-testid="stColumn"] {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -3306,7 +3576,7 @@ def main() -> None:
     st.set_page_config(
         page_title="CalC — AI Food Recognition & Nutrition Tracking",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="auto",
     )
 
     # 1. Inject Phase 8 Design System & Scoped CSS
