@@ -1,54 +1,234 @@
-# AI-Based Food Recognition and Personalized Nutrition Tracking System
+# CalC — AI Food Recognition & Personalized Nutrition Tracking System
 
-An AI-driven system for food image recognition and personalized nutritional tracking.
+**CalC** is an AI-powered food recognition, calorie management, and personalized nutrition tracking web application built with PyTorch, DINOv2, and Streamlit. It focuses on Indian and everyday mixed-cuisine meals across 23 curated food classes, pairing image classification with advisory visual verification and per-100 g nutrient scaling.
 
-## Current Phase
+---
 
-**Phase 3: Nutrition Database (Source Verification & Compilation)**
+## Problem Statement
 
-Current status: Local nutrition database created (`data/nutrition_database.csv`) with 13 columns.
-- 18 classes have verified prepared-food nutrition values (from USDA FNDDS and INDB) per 100 g.
-- 5 classes remain unresolved (`chole_bhature`, `jalebi`, `momos`, `pani_puri`, `vada_pav`) with null values due to absence of authoritative prepared-food records.
+Manual calorie and macronutrient logging is time-consuming and error-prone—especially for Indian home-cooked and street foods that lack standardized packaging labels, vary widely across regional preparations, and share visually similar presentations. CalC addresses this friction by combining automated dish recognition from a single food photograph with transparent portion scaling, editable nutrition values, and personalized daily calorie and macronutrient goals.
 
-## Getting Started
+---
 
-### 1. Python Environment
+## Main Features
 
-Ensure Python 3.10+ is installed. Create and activate a virtual environment:
+- **Daily Nutrition Dashboard**: Displays daily calorie consumption against personalized targets, macronutrient progress indicators (protein, carbohydrates, fat, fiber), per-category calorie allocations across **Breakfast**, **Lunch**, **Dinner**, and **Snacks**, quick-add meal navigation, recent meal summaries, and a bounded date stepper.
+- **AI Food Recognition & Meal Logging**: Accepts uploaded meal images, predicts the dish across 23 classes via fine-tuned MobileNetV2, performs optional non-blocking DINOv2 advisory similarity verification, supports manual label correction with confirmation, calculates portion-scaled nutrients from user-supplied gram weights, allows editing per-100 g nutrition values before logging (including unresolved dishes), and logs meals to specific meal categories.
+- **Meals Diary**: Date-filtered food diary organized into equal-width cards for **Breakfast**, **Lunch**, and **Dinner** plus **Snacks**, showing category calorie totals, per-entry quantities, macros, timestamps, inline single-entry deletion, and category-level bulk deletion.
+- **Profile & Goals**: Calculates Basal Metabolic Rate (BMR) using the Mifflin-St Jeor equation, Total Daily Energy Expenditure (TDEE) via activity-level multipliers, weight-goal calorie adjustments (`lose_weight`, `maintain_weight`, `gain_weight`), daily macronutrient targets, and customizable per-meal calorie allocations.
+- **Nutrition Recommendations**: Rule-based daily dietary feedback highlighting calorie progress and macronutrient balance.
+
+---
+
+## System Architecture
+
+CalC separates the user interface, computer vision inference, nutrition logic, and local storage into modular Python packages:
+
+```
+User Image Upload / Navigation (app/main.py - Streamlit UI)
+        │
+        ├──► MobileNetV2 Classifier (models/mobilenet.py)
+        │         └─► Top-1 food class & confidence across 23 classes
+        │
+        ├──► DINOv2 Advisory Verifier (models/dinov2_verifier.py) [non-blocking]
+        │         └─► Cosine similarity vs. class reference exemplars
+        │
+        ├──► Nutrition Engine (nutrition/)
+        │         ├─► calculator.py      (per-100 g nutrient scaling)
+        │         ├─► targets.py         (Mifflin-St Jeor BMR, TDEE, meal allocations)
+        │         ├─► tracker.py         (meal log storage & daily summaries)
+        │         └─► recommendations.py (daily nutritional guidance)
+        │
+        └──► Local Persistence & Reference Data (data/, config/config.py)
+```
+
+---
+
+## Technology Stack
+
+- **Frontend / Web Application**: Streamlit (`>=1.30.0`)
+- **Deep Learning & Vision**: PyTorch (`>=2.6.0`), Torchvision (`>=0.21.0`), MobileNetV2, DINOv2 ViT-S/14
+- **Data Processing & Numerics**: Pandas (`>=2.2.0`), NumPy (`>=1.26.0`), PyArrow (`>=19.0.0`), Pillow (`>=11.0.0`)
+- **Configuration & Testing**: Python `unittest`, Streamlit `AppTest`
+
+---
+
+## Dataset Sources
+
+CalC combines two public-domain (CC0-1.0) food image datasets hosted on Hugging Face alongside verified food composition tables:
+
+1. **`bharat-raghunathan/indian-foods-dataset`** (Hugging Face; derived from Kaggle *The Massive Indian Food Dataset*): 4,770 raw images (`300×300` PNG in Parquet format) across 15 Indian food classes.
+2. **`ewanlong/Food_Classification_Dataset`** (Hugging Face; derived from Kaggle *Food Image Classification Dataset*): 23,873 raw images across 34 food classes.
+3. **Nutrition Composition Sources (`data/nutrition_database.csv`)**:
+   - **USDA FNDDS** and **Indian Nutrient Databank (INDB)** per-100 g records covering calories (`kcal`), protein (`g`), carbohydrates (`g`), fat (`g`), and fiber (`g`).
+   - **18 classes** have verified prepared-food nutrition records; **5 classes** (`chole_bhature`, `jalebi`, `momos`, `pani_puri`, `vada_pav`) are marked `unresolved` with empty defaults so users can supply or verify nutrition values manually before logging.
+
+---
+
+## Dataset Preparation Statistics
+
+From `data/manifests/split_report.json` (generated by `scripts/stage_and_deduplicate.py` and `scripts/create_splits.py` with `random_seed=42`):
+
+| Preparation Metric | Count / Value |
+|---|---|
+| Curated canonical food classes | **23** |
+| Original mapped images before deduplication | **10,150** |
+| Exact duplicate groups detected (dHash) | **639** |
+| Exact duplicate images excluded | **784** |
+| Final retained images | **9,366** |
+| Distinct leakage groups | **9,286** (`PASSED_ZERO_LEAKAGE`) |
+| **Training split** (`train_manifest.csv`) | **6,554** images (**69.98%**) |
+| **Validation split** (`val_manifest.csv`) | **1,406** images (**15.01%**) |
+| **Test split** (`test_manifest.csv`) | **1,406** images (**15.01%**) |
+
+---
+
+## MobileNetV2 Methodology
+
+Image classification uses two-stage transfer learning on ImageNet-pretrained `MobileNetV2` (`models/mobilenet.py`, `scripts/train.py`):
+
+- **Preprocessing**: Resize to `224×224` RGB with ImageNet normalization (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`). Training includes moderate spatial/color augmentations (horizontal flip, `±15°` rotation, `±10%` affine shift/scale, mild brightness/contrast jitter).
+- **Classifier Head**: `Dropout(p=0.2)` followed by `Linear(1280, 23)`.
+- **Stage A (Head Warmup, 15 epochs)**: Feature extractor `features[0..18]` frozen; classifier head trained using Adam (`lr=1e-4`) and inverse-frequency balanced `CrossEntropyLoss` (`best_val_acc = 74.32%`).
+- **Stage B (Selective Fine-Tuning, 15 epochs)**: Upper convolutional blocks `features[14..18]` and classifier head unfrozen (`features[0..13]` remain frozen) and fine-tuned with Adam (`lr=1e-5`, early stopping patience `4`).
+
+---
+
+## DINOv2 Advisory Verification
+
+To provide secondary visual feedback when users upload ambiguous or off-category images, CalC incorporates a second-stage similarity verifier (`models/dinov2_verifier.py`):
+
+- **Backbone**: Self-supervised `DINOv2 ViT-S/14` (`384`-dimensional L2-normalized CLS embeddings).
+- **Similarity Scoring**: Computes **Top-3 Mean Cosine Similarity** between the query image embedding and stored class-specific reference embeddings (`data/reference_cache/dinov2_reference_embeddings.npz`).
+- **Conservative Operating Thresholds**: Calibrated solely on a zero-leakage 703-image validation calibration subset (`experiments/phase7_similarity/verifier_calibration_report.json`):
+  - `MATCH`: similarity $\ge 0.62$
+  - `UNCERTAIN`: $0.47 \le \text{similarity} < 0.62$
+  - `MISMATCH`: similarity $< 0.47$
+- **Strict Non-Interference**: Verification outcomes are purely advisory notices in the UI and never block meal logging or override user-selected food labels.
+- **Validation Benchmark (`experiments/phase7_similarity/EXPERIMENT_REPORT.md`)**: On a held-out 703-query validation evaluation subset against a 6,554-image gallery, DINOv2 ViT-S/14 achieved **93.31% Top-1 retrieval accuracy** and **0.9822 verification ROC-AUC** (compared to 85.21% Top-1 and 0.9748 ROC-AUC for MobileNetV2 penultimate features).
+
+---
+
+## Verified Model Results
+
+Evaluated on the held-out `test_manifest.csv` (**1,406** images across 23 classes; `models/evaluation_summary.json`, `models/training_summary.json`):
+
+| Metric | Verified Score |
+|---|---|
+| **Validation Accuracy (Stage B)** | **88.48%** |
+| **Test Accuracy** | **86.49%** (1,216 / 1,406 samples) |
+| **Macro F1** | **85.73%** |
+| **Weighted F1** | **86.53%** |
+
+---
+
+## Installation Instructions
+
+Ensure **Python 3.10+** is installed, then clone the repository and set up a virtual environment:
 
 **Windows (PowerShell):**
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-**macOS/Linux:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 2. Install Dependencies
-
-Install the minimal dependencies required for Phase 1:
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 3. Run the Streamlit Health Check
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-Launch the Streamlit health-check application:
+---
+
+## Environment Setup
+
+1. **Optional Environment Template**: Copy `.env.example` to `.env` if you customize local environment variables. Never commit `.env` or local user records.
+2. **Model Weights & Reference Cache** *(excluded from Git by default)*:
+   - Trained classifier weights are expected at `models/mobilenetv2_food_classifier.pth`.
+   - DINOv2 reference embeddings are expected at `data/reference_cache/dinov2_reference_embeddings.npz`.
+   - To reproduce the data/training pipeline locally from scratch (optional, requires downloading raw datasets ~2.5 GB):
+     ```bash
+     python scripts/download_datasets.py
+     python scripts/stage_and_deduplicate.py
+     python scripts/create_splits.py
+     python scripts/train.py
+     python scripts/evaluate.py
+     python scripts/build_reference_embeddings.py
+     ```
+   - Without precomputed `.npz` embeddings or cached weights, the Streamlit dashboard, diary, profile goals, and manual nutrition logging continue to function, and DINOv2 verification degrades safely without blocking logging.
+3. **Run Automated Tests**:
+   ```bash
+   python -m unittest discover -s tests -p "test_*.py"
+   ```
+
+---
+
+## Launching the Streamlit Application
+
+Start the local Streamlit web application from the project root:
 
 ```bash
 streamlit run app/main.py
 ```
 
-### 4. Run Automated Tests
+By default, Streamlit serves the application locally in your browser (typically at `http://localhost:8501`). Runtime meal logs and user profile settings are stored locally in ignored files (`data/meal_log.csv` and `data/user_profile.json`).
 
-To run the automated verification test:
+---
 
-```bash
-python -m unittest discover -s tests -p "test_*.py"
+## Project Folder Structure
+
+```text
+.
+├── app/
+│   ├── __init__.py
+│   └── main.py                     # Main Streamlit UI (Dashboard, Recognition, Meals, Profile)
+├── config/
+│   ├── __init__.py
+│   └── config.py                   # Paths, model hyperparameters, verification thresholds
+├── data/
+│   ├── class_indices.json          # Canonical 23-class index mapping and class weights
+│   ├── classes.json                # Curated class metadata and dataset sources
+│   ├── nutrition_database.csv      # Per-100 g nutrition table (USDA FNDDS / INDB)
+│   └── manifests/                  # Zero-leakage train/val/test manifests and split report
+├── experiments/
+│   └── phase7_similarity/          # Controlled MobileNetV2 vs. DINOv2 benchmark scripts & reports
+├── models/
+│   ├── __init__.py
+│   ├── dataset.py                  # PyTorch Dataset & ImageNet transforms
+│   ├── dinov2_verifier.py          # Second-stage DINOv2 similarity verifier
+│   ├── mobilenet.py                # MobileNetV2 architecture, checkpointing & inference
+│   ├── evaluation_summary.json     # Verified test evaluation metrics
+│   ├── training_summary.json       # Verified Stage A / Stage B training metrics
+│   └── confusion_matrix.png        # Test-set confusion matrix visualization
+├── nutrition/
+│   ├── __init__.py
+│   ├── calculator.py               # Per-100 g nutrient scaling
+│   ├── recommendations.py          # Daily nutritional guidance rules
+│   ├── targets.py                  # BMR, TDEE, macro targets & meal allocations
+│   └── tracker.py                  # Meal diary persistence & daily aggregation
+├── scripts/                        # Reproducibility scripts (download, staging, training, eval)
+├── tests/                          # Unit and AppTest integration test suites
+├── .env.example                    # Example environment configuration template
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
+---
+
+## Limitations and Future Scope
+
+### Current Limitations
+- **Unresolved Nutrition Entries**: Five classes (`chole_bhature`, `jalebi`, `momos`, `pani_puri`, `vada_pav`) currently have `unresolved` values in `data/nutrition_database.csv` due to missing standardized prepared-food reference records and require manual nutrition entry at log time.
+- **Visually Similar Gravy Dishes**: Visually overlapping dishes such as `paneer_curry` and `kadai_paneer` remain harder to separate with global appearance features alone.
+- **Manual Portion Estimation**: Portion weight in grams is entered manually by the user rather than inferred visually from plate geometry or depth cues.
+- **Local Single-User Storage**: Profiles and meal histories are stored locally in ignored CSV/JSON files rather than a multi-user backend database.
+- **Model Asset Availability**: Full visual recognition and verification require local MobileNetV2 checkpoint weights and DINOv2 weights/embeddings (which are excluded from the repository by default).
+
+### Future Scope
+- Expand verified nutritional coverage to resolve the remaining 5 classes and support broader regional Indian cuisines.
+- Incorporate depth-based or reference-object portion size estimation to suggest gram weights automatically.
+- Explore fine-grained dish attribute cues and per-class verification thresholds to better distinguish similar curries.
+- Add optional multi-user authentication and cloud database synchronization for deployment scenarios.

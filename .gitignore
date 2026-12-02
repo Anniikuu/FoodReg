@@ -31,7 +31,11 @@ ENV/
 
 # Testing & Caches
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
+coverage.xml
+*.cover
 htmlcov/
 
 # Operating System
@@ -48,13 +52,20 @@ data/staging/
 
 # Local User Data (runtime records)
 data/meal_log.csv
+data/meal_log*.csv
 data/user_profile.json
+data/user_profile*.json
 data/feedback/
 data/reference_cache/
 
-# Model Weights and Checkpoints
+# Model Weights, Checkpoints & Generated Embeddings
 *.pth
 *.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.npz
 models/*.pth
 models/*.pt
 
@@ -65,7 +76,11 @@ models/*.pt
 *.key
 *.pem
 
-# Logs and Temporary Experiment Outputs
+# Logs, Scratch, and Temporary Files
 *.log
+*.tmp
+*.bak
+*.swp
+scratch/
 
 
