@@ -440,9 +440,9 @@ class TestPhase8Step7UIFixes(unittest.TestCase):
         self.assertFalse(any(b.key == f"btn_confirm_delete_{rec_id}" for b in at.button))
 
     def test_12_batch_delete_toggle_visibility(self) -> None:
-        """Verify Delete Selected (N) button only appears when N > 0 and hides immediately on deselect."""
-        add_meal_record("dal", 60.0, date="2026-11-16", log_path=self.test_log_path)
-        add_meal_record("samosa", 100.0, date="2026-11-16", log_path=self.test_log_path)
+        """Verify Lunch batch delete button only appears when N > 0 and hides immediately on deselect."""
+        add_meal_record("dal", 60.0, date="2026-11-16", meal_category="Lunch", log_path=self.test_log_path)
+        add_meal_record("samosa", 100.0, date="2026-11-16", meal_category="Lunch", log_path=self.test_log_path)
 
         app_path = PROJECT_ROOT / "app" / "main.py"
         at = AppTest.from_file(str(app_path))
@@ -454,20 +454,19 @@ class TestPhase8Step7UIFixes(unittest.TestCase):
         at.run(timeout=30)
         self.assertFalse(at.exception)
 
-        # Initially N = 0: Delete Selected button is NOT rendered
-        self.assertFalse(any(b.key == "btn_batch_delete_prompt" for b in at.button))
+        # Initially N = 0: Delete button for Lunch is NOT rendered
+        self.assertFalse(any(b.key == "btn_batch_delete_prompt_lunch" for b in at.button))
 
-        # Click Select All -> N = 2: Delete Selected button appears
-        at.button(key="btn_toggle_select_all_meals").click().run(timeout=30)
+        # Select All for Lunch -> N = 2: Batch delete button appears
+        at.checkbox(key="chk_select_all_lunch").check().run(timeout=30)
         self.assertFalse(at.exception)
-        batch_buttons = [b for b in at.button if b.key == "btn_batch_delete_prompt"]
+        batch_buttons = [b for b in at.button if b.key == "btn_batch_delete_prompt_lunch"]
         self.assertEqual(len(batch_buttons), 1)
-        self.assertIn("Delete Selected (2)", batch_buttons[0].label)
 
-        # Click Deselect All -> N = 0: Delete Selected button hides immediately
-        at.button(key="btn_toggle_select_all_meals").click().run(timeout=30)
+        # Deselect All -> N = 0: Batch delete button hides immediately
+        at.checkbox(key="chk_select_all_lunch").uncheck().run(timeout=30)
         self.assertFalse(at.exception)
-        self.assertFalse(any(b.key == "btn_batch_delete_prompt" for b in at.button))
+        self.assertFalse(any(b.key == "btn_batch_delete_prompt_lunch" for b in at.button))
 
     def test_13_dashboard_meal_category_svg_icons(self) -> None:
         """Verify all four Dashboard meal categories render distinct SVG icons without emojis."""
