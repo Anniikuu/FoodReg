@@ -317,33 +317,55 @@ class TestPhase8Step5MealDiaryAnalytics(unittest.TestCase):
     # =========================================================================
 
     def test_14_streamlit_app_renders_diary_elements(self) -> None:
-        """Verify Streamlit AppTest renders Diary & Analytics headers, date filter, metrics and charts."""
-        app_path = PROJECT_ROOT / "app" / "main.py"
-        at = AppTest.from_file(str(app_path))
-        at.run(timeout=30)
+        """Verify Streamlit AppTest renders current Meals category cards, date controls, analytics metrics, and charts."""
+        with patch("config.config.MEAL_LOG_PATH", self.test_log_path), patch("nutrition.tracker.MEAL_LOG_PATH", self.test_log_path):
+            app_path = PROJECT_ROOT / "app" / "main.py"
+            at = AppTest.from_file(str(app_path))
+            at.session_state["meal_log_path"] = self.test_log_path
+            at.session_state["user_profile_path"] = Path(self.temp_dir) / "test_user_profile.json"
+            at.run(timeout=30)
 
-        self.assertFalse(at.exception, f"App threw exception: {at.exception}")
+            self.assertFalse(at.exception, f"App threw exception: {at.exception}")
 
-        # Top-level headers
-        headers = [h.value for h in at.header]
-        self.assertTrue(any("Meal Diary & Analytics" in h for h in headers))
+            # Top-level header
+            headers = [h.value for h in at.header]
+            self.assertTrue(any("Meal Diary & Analytics" in h for h in headers))
 
-        # Metrics exist across Dashboard and Diary
-        metric_labels = [m.label for m in at.metric]
-        self.assertIn("Meals Logged", metric_labels)
-        self.assertIn("Total Calories", metric_labels)
+            # Category boxes rendered cleanly
+            all_md = " ".join([m.value for m in at.markdown])
+            for cat_label in ("Breakfast", "Lunch", "Dinner", "Snacks"):
+                self.assertIn(cat_label, all_md)
+            self.assertIn("Nutrition Analytics", all_md)
+            self.assertIn("Macronutrient Energy Distribution", all_md)
+            self.assertIn("Historical Nutrition Trends", all_md)
 
-        # Diary macro metrics
-        self.assertIn("Total Protein", metric_labels)
-        self.assertIn("Total Carbs", metric_labels)
-        self.assertIn("Total Fat", metric_labels)
-        self.assertIn("Total Fiber", metric_labels)
+            # Empty-state info notices when no meals exist
+            info_texts = [i.value for i in at.info]
+            self.assertTrue(any("No meal records on" in t for t in info_texts))
+            self.assertTrue(any("No historical intake records available yet" in t for t in info_texts))
 
-        # Date input constraint: exactly 1 global date_input
-        self.assertEqual(len(at.date_input), 1)
+            # Date input and stepper controls
+            self.assertEqual(len(at.date_input), 1)
+            self.assertTrue(any(b.key == "btn_diary_prev_day" for b in at.button))
+            self.assertTrue(any(b.key == "btn_diary_next_day" for b in at.button))
+            self.assertEqual(len(at.selectbox), 0)
 
-        # App selectbox constraint preserved for initial empty state
-        self.assertEqual(len(at.selectbox), 0)
+            # Log a meal and rerun to verify analytics macro-energy metrics & charts render
+            add_meal_record("dal", 150.0, date=datetime.now().date(), meal_category="Lunch", log_path=self.test_log_path)
+            at_pop = AppTest.from_file(str(app_path))
+            at_pop.session_state["meal_log_path"] = self.test_log_path
+            at_pop.session_state["user_profile_path"] = Path(self.temp_dir) / "test_user_profile.json"
+            at_pop.run(timeout=30)
+            self.assertFalse(at_pop.exception)
+
+            metric_labels = [m.label for m in at_pop.metric]
+            self.assertIn("Protein Energy", metric_labels)
+            self.assertIn("Carb Energy", metric_labels)
+            self.assertIn("Fat Energy", metric_labels)
+            self.assertIn("Dietary Fiber", metric_labels)
+            pop_md = " ".join([m.value for m in at_pop.markdown])
+            self.assertIn("Daily Calorie Intake (kcal)", pop_md)
+            self.assertIn("Daily Protein Intake (g)", pop_md)
 
     def test_15_meal_deletion_interactive_confirmation_flow(self) -> None:
         """Verify interactive deletion flow: click delete prompt -> confirm alert appears -> confirm delete removes record."""
@@ -425,46 +447,53 @@ class TestPhase8Step5MealDiaryAnalytics(unittest.TestCase):
             self.assertIn(f"chk_meal_{r2['record_id']}", chk_keys)
 
     def test_18_batch_delete_multiple_meals(self) -> None:
-        """Verify selecting multiple meals via their checkboxes and confirming batch deletion deletes only the selected records."""
-        r1 = add_meal_record("biryani", 200.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
-        r2 = add_meal_record("dosa", 150.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
-        r3 = add_meal_record("burger", 120.0, date=datetime.now().date(), log_path=self.test_log_path)["record"]
+        """Verify per-category checkbox selection and batch deletion removes only selected records in that category."""
+        r1 = add_meal_record("biryani", 200.0, date=datetime.now().date(), meal_category="Lunch", log_path=self.test_log_path)["record"]
+        r2 = add_meal_record("dosa", 150.0, date=datetime.now().date(), meal_category="Lunch", log_path=self.test_log_path)["record"]
+        r3 = add_meal_record("burger", 120.0, date=datetime.now().date(), meal_category="Lunch", log_path=self.test_log_path)["record"]
+        r4 = add_meal_record("idli", 100.0, date=datetime.now().date(), meal_category="Breakfast", log_path=self.test_log_path)["record"]
 
         with patch("config.config.MEAL_LOG_PATH", self.test_log_path), patch("nutrition.tracker.MEAL_LOG_PATH", self.test_log_path):
             app_path = PROJECT_ROOT / "app" / "main.py"
             at = AppTest.from_file(str(app_path))
+            at.session_state["meal_log_path"] = self.test_log_path
+            at.session_state["user_profile_path"] = Path(self.temp_dir) / "test_user_profile.json"
             at.run(timeout=30)
 
-            # Select r1 and r3 via their checkboxes
-            chk_r1 = [c for c in at.checkbox if c.key == f"chk_meal_{r1['record_id']}"][0]
-            chk_r3 = [c for c in at.checkbox if c.key == f"chk_meal_{r3['record_id']}"][0]
+            # Initially no batch delete button is shown in any category
+            self.assertFalse(any(b.key and b.key.startswith("btn_batch_delete_prompt_") for b in at.button))
 
+            # Select r1 and r3 (both in Lunch) via their checkboxes
+            chk_r1 = [c for c in at.checkbox if c.key == f"chk_meal_{r1['record_id']}"][0]
             chk_r1.check().run(timeout=30)
             chk_r3 = [c for c in at.checkbox if c.key == f"chk_meal_{r3['record_id']}"][0]
             chk_r3.check().run(timeout=30)
 
-            # Batch delete prompt button appears
-            batch_btn = [b for b in at.button if b.key == "btn_batch_delete_prompt"]
+            # Category-specific batch delete prompt appears only for Lunch, with dynamic count
+            batch_btn = [b for b in at.button if b.key == "btn_batch_delete_prompt_lunch"]
             self.assertEqual(len(batch_btn), 1)
-            self.assertTrue(
-                "Delete Selected (2)" in batch_btn[0].label
-                or "Delete (2)" in batch_btn[0].label
-            )
+            self.assertFalse(any(b.key == "btn_batch_delete_prompt_breakfast" for b in at.button))
+            all_md = " ".join([m.value for m in at.markdown])
+            self.assertIn("2 foods selected", all_md)
 
-            # Click batch delete prompt
+            # Click Lunch batch delete prompt
             batch_btn[0].click().run(timeout=30)
 
-            # Confirm button appears
-            confirm_batch_btn = [b for b in at.button if b.key == "btn_confirm_batch_delete"]
+            # Category confirmation warning and confirm/cancel buttons appear
+            self.assertTrue(any("2 selected food(s) in Lunch" in w.value for w in at.warning))
+            confirm_batch_btn = [b for b in at.button if b.key == "btn_confirm_batch_delete_lunch"]
+            cancel_batch_btn = [b for b in at.button if b.key == "btn_cancel_batch_delete_lunch"]
             self.assertEqual(len(confirm_batch_btn), 1)
+            self.assertEqual(len(cancel_batch_btn), 1)
 
-            # Click confirm delete
+            # Click confirm delete for Lunch
             confirm_batch_btn[0].click().run(timeout=30)
+            self.assertFalse(at.exception)
 
-            # Verify only r2 (dosa) remains in the meal log
+            # Verify r2 (unselected Lunch) and r4 (Breakfast) remain, while r1 and r3 are deleted
             remaining = get_all_meal_records(log_path=self.test_log_path)
-            self.assertEqual(len(remaining), 1)
-            self.assertEqual(remaining[0]["record_id"], r2["record_id"])
+            remaining_ids = {rec["record_id"] for rec in remaining}
+            self.assertEqual(remaining_ids, {r2["record_id"], r4["record_id"]})
 
     def test_19_delete_meal_records_unit(self) -> None:
         """Verify delete_meal_records deletes multiple records atomically and handles edge cases."""
