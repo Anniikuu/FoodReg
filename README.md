@@ -49,7 +49,7 @@ User Image Upload / Navigation (app/main.py - Streamlit UI)
 - **Frontend / Web Application**: Streamlit (`>=1.30.0`)
 - **Deep Learning & Vision**: PyTorch (`>=2.6.0`), Torchvision (`>=0.21.0`), MobileNetV2, DINOv2 ViT-S/14
 - **Data Processing & Numerics**: Pandas (`>=2.2.0`), NumPy (`>=1.26.0`), PyArrow (`>=19.0.0`), Pillow (`>=11.0.0`)
-- **Configuration & Testing**: Python `unittest`, Streamlit `AppTest`
+- **Configuration & Environment**: Modular Python configuration (`config/config.py`), `.env` template support
 
 ---
 
@@ -158,10 +158,6 @@ pip install -r requirements.txt
      python scripts/build_reference_embeddings.py
      ```
    - Without precomputed `.npz` embeddings or cached weights, the Streamlit dashboard, diary, profile goals, and manual nutrition logging continue to function, and DINOv2 verification degrades safely without blocking logging.
-3. **Run Automated Tests**:
-   ```bash
-   python -m unittest discover -s tests -p "test_*.py"
-   ```
 
 ---
 
@@ -209,7 +205,6 @@ By default, Streamlit serves the application locally in your browser (typically 
 │   ├── targets.py                  # BMR, TDEE, macro targets & meal allocations
 │   └── tracker.py                  # Meal diary persistence & daily aggregation
 ├── scripts/                        # Reproducibility scripts (download, staging, training, eval)
-├── tests/                          # Unit and AppTest integration test suites
 ├── .env.example                    # Example environment configuration template
 ├── .gitignore
 ├── README.md
