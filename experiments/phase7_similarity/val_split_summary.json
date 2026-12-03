@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "total_val_images": 1406,
+  "calibration_images": 703,
+  "evaluation_images": 703,
+  "calibration_groups": 700,
+  "evaluation_groups": 698,
+  "shared_leakage_groups": 0,
+  "classes_in_calibration": 23,
+  "classes_in_evaluation": 23
+}

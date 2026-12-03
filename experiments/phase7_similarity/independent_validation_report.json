@@ -1,0 +1,1169 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-15T14:08:08.512843",
+    "evaluation_manifest": "experiments\\phase7_similarity\\val_evaluation_manifest.csv",
+    "query_count": 703,
+    "reference_gallery_count": 460,
+    "genuine_pair_evaluations": 703,
+    "impostor_pair_evaluations": 15466,
+    "aggregation_metric": "Top-3 Mean Cosine Similarity",
+    "frozen_tau_match": 0.62,
+    "frozen_tau_mismatch": 0.47,
+    "device": "cuda"
+  },
+  "score_distributions": {
+    "genuine_same_class": {
+      "count": 703,
+      "mean": 0.6748,
+      "std": 0.109,
+      "min": 0.2539,
+      "max": 0.9148,
+      "percentile_5": 0.4804,
+      "percentile_10": 0.5403,
+      "percentile_25": 0.6122,
+      "percentile_50": 0.6849,
+      "percentile_75": 0.746,
+      "percentile_90": 0.8048,
+      "percentile_95": 0.8442
+    },
+    "impostor_diff_class": {
+      "count": 15466,
+      "mean": 0.2636,
+      "std": 0.1384,
+      "min": -0.0803,
+      "max": 0.7954,
+      "percentile_50": 0.2441,
+      "percentile_90": 0.456,
+      "percentile_95": 0.5317,
+      "percentile_99": 0.6575
+    },
+    "separation_margin": 0.4112
+  },
+  "frozen_threshold_evaluation": {
+    "system": "Three-Outcome Verification System",
+    "thresholds": {
+      "tau_match": 0.62,
+      "tau_mismatch": 0.47,
+      "uncertain_zone": "[0.47, 0.62)"
+    },
+    "genuine_pairs": {
+      "total_queries": 703,
+      "match": {
+        "count": 518,
+        "percent": 73.68
+      },
+      "uncertain": {
+        "count": 152,
+        "percent": 21.62,
+        "confidence_interval_95": [
+          18.74,
+          24.81
+        ]
+      },
+      "mismatch_false_rejection": {
+        "count": 33,
+        "percent": 4.69,
+        "confidence_interval_95": [
+          3.36,
+          6.52
+        ]
+      }
+    },
+    "impostor_pairs": {
+      "total_comparisons": 15466,
+      "match_false_acceptance": {
+        "count": 277,
+        "percent": 1.79,
+        "confidence_interval_95": [
+          1.59,
+          2.01
+        ]
+      },
+      "uncertain": {
+        "count": 1115,
+        "percent": 7.21
+      },
+      "mismatch_true_rejection": {
+        "count": 14074,
+        "percent": 91.0
+      }
+    },
+    "summary_metrics": {
+      "effective_far_percent": 1.79,
+      "effective_frr_percent": 4.69,
+      "genuine_coverage_match_percent": 73.68,
+      "inconclusive_rate_genuine_percent": 21.62,
+      "inconclusive_rate_impostor_percent": 7.21
+    }
+  },
+  "comparison_calibration_vs_evaluation": {
+    "calibration_subset": {
+      "query_count": 703,
+      "genuine_mean": 0.6779,
+      "genuine_std": 0.1107,
+      "genuine_p5": 0.4705,
+      "impostor_mean": 0.2673,
+      "impostor_std": 0.1415,
+      "impostor_p95": 0.5418,
+      "separation_margin": 0.4107,
+      "tau_match": 0.62,
+      "tau_mismatch": 0.47
+    },
+    "evaluation_subset": {
+      "query_count": 703,
+      "genuine_mean": 0.6748,
+      "genuine_std": 0.109,
+      "genuine_p5": 0.4804,
+      "impostor_mean": 0.2636,
+      "impostor_std": 0.1384,
+      "impostor_p95": 0.5317,
+      "separation_margin": 0.4112,
+      "tau_match": 0.62,
+      "tau_mismatch": 0.47
+    },
+    "deltas": {
+      "delta_genuine_mean": -0.0031,
+      "delta_impostor_mean": -0.0037,
+      "delta_separation_margin": 0.0005
+    }
+  },
+  "per_class_breakdown": {
+    "biryani": {
+      "query_count": 16,
+      "genuine_mean": 0.7292,
+      "genuine_min": 0.516,
+      "genuine_max": 0.8132,
+      "genuine_match_count": 15,
+      "genuine_match_pct": 93.75,
+      "genuine_uncertain_count": 1,
+      "genuine_uncertain_pct": 6.25,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.2537,
+      "impostor_max": 0.7868,
+      "impostor_match_count": 9,
+      "impostor_match_pct": 2.56,
+      "impostor_uncertain_count": 14,
+      "impostor_uncertain_pct": 3.98,
+      "impostor_mismatch_count": 329,
+      "impostor_mismatch_pct": 93.47
+    },
+    "burger": {
+      "query_count": 25,
+      "genuine_mean": 0.8338,
+      "genuine_min": 0.5549,
+      "genuine_max": 0.9148,
+      "genuine_match_count": 23,
+      "genuine_match_pct": 92.0,
+      "genuine_uncertain_count": 2,
+      "genuine_uncertain_pct": 8.0,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.1623,
+      "impostor_max": 0.7405,
+      "impostor_match_count": 21,
+      "impostor_match_pct": 3.82,
+      "impostor_uncertain_count": 4,
+      "impostor_uncertain_pct": 0.73,
+      "impostor_mismatch_count": 525,
+      "impostor_mismatch_pct": 95.45
+    },
+    "chapati": {
+      "query_count": 24,
+      "genuine_mean": 0.6833,
+      "genuine_min": 0.5292,
+      "genuine_max": 0.8049,
+      "genuine_match_count": 18,
+      "genuine_match_pct": 75.0,
+      "genuine_uncertain_count": 6,
+      "genuine_uncertain_pct": 25.0,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.3036,
+      "impostor_max": 0.7848,
+      "impostor_match_count": 29,
+      "impostor_match_pct": 5.49,
+      "impostor_uncertain_count": 50,
+      "impostor_uncertain_pct": 9.47,
+      "impostor_mismatch_count": 449,
+      "impostor_mismatch_pct": 85.04
+    },
+    "chicken_curry": {
+      "query_count": 75,
+      "genuine_mean": 0.571,
+      "genuine_min": 0.3597,
+      "genuine_max": 0.7864,
+      "genuine_match_count": 21,
+      "genuine_match_pct": 28.0,
+      "genuine_uncertain_count": 41,
+      "genuine_uncertain_pct": 54.67,
+      "genuine_mismatch_count": 13,
+      "genuine_mismatch_pct": 17.33,
+      "impostor_mean": 0.2646,
+      "impostor_max": 0.7548,
+      "impostor_match_count": 32,
+      "impostor_match_pct": 1.94,
+      "impostor_uncertain_count": 161,
+      "impostor_uncertain_pct": 9.76,
+      "impostor_mismatch_count": 1457,
+      "impostor_mismatch_pct": 88.3
+    },
+    "chole_bhature": {
+      "query_count": 46,
+      "genuine_mean": 0.6381,
+      "genuine_min": 0.3978,
+      "genuine_max": 0.7786,
+      "genuine_match_count": 30,
+      "genuine_match_pct": 65.22,
+      "genuine_uncertain_count": 15,
+      "genuine_uncertain_pct": 32.61,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 2.17,
+      "impostor_mean": 0.3208,
+      "impostor_max": 0.6778,
+      "impostor_match_count": 6,
+      "impostor_match_pct": 0.59,
+      "impostor_uncertain_count": 123,
+      "impostor_uncertain_pct": 12.15,
+      "impostor_mismatch_count": 883,
+      "impostor_mismatch_pct": 87.25
+    },
+    "dal": {
+      "query_count": 19,
+      "genuine_mean": 0.6682,
+      "genuine_min": 0.4804,
+      "genuine_max": 0.7382,
+      "genuine_match_count": 18,
+      "genuine_match_pct": 94.74,
+      "genuine_uncertain_count": 1,
+      "genuine_uncertain_pct": 5.26,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.2751,
+      "impostor_max": 0.6811,
+      "impostor_match_count": 12,
+      "impostor_match_pct": 2.87,
+      "impostor_uncertain_count": 60,
+      "impostor_uncertain_pct": 14.35,
+      "impostor_mismatch_count": 346,
+      "impostor_mismatch_pct": 82.78
+    },
+    "dal_makhani": {
+      "query_count": 22,
+      "genuine_mean": 0.65,
+      "genuine_min": 0.3515,
+      "genuine_max": 0.767,
+      "genuine_match_count": 15,
+      "genuine_match_pct": 68.18,
+      "genuine_uncertain_count": 6,
+      "genuine_uncertain_pct": 27.27,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 4.55,
+      "impostor_mean": 0.2768,
+      "impostor_max": 0.7539,
+      "impostor_match_count": 22,
+      "impostor_match_pct": 4.55,
+      "impostor_uncertain_count": 55,
+      "impostor_uncertain_pct": 11.36,
+      "impostor_mismatch_count": 407,
+      "impostor_mismatch_pct": 84.09
+    },
+    "dhokla": {
+      "query_count": 33,
+      "genuine_mean": 0.6861,
+      "genuine_min": 0.5529,
+      "genuine_max": 0.7747,
+      "genuine_match_count": 27,
+      "genuine_match_pct": 81.82,
+      "genuine_uncertain_count": 6,
+      "genuine_uncertain_pct": 18.18,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.2053,
+      "impostor_max": 0.5712,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 5,
+      "impostor_uncertain_pct": 0.69,
+      "impostor_mismatch_count": 721,
+      "impostor_mismatch_pct": 99.31
+    },
+    "dosa": {
+      "query_count": 32,
+      "genuine_mean": 0.6728,
+      "genuine_min": 0.4917,
+      "genuine_max": 0.7733,
+      "genuine_match_count": 26,
+      "genuine_match_pct": 81.25,
+      "genuine_uncertain_count": 6,
+      "genuine_uncertain_pct": 18.75,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.3096,
+      "impostor_max": 0.7643,
+      "impostor_match_count": 16,
+      "impostor_match_pct": 2.27,
+      "impostor_uncertain_count": 74,
+      "impostor_uncertain_pct": 10.51,
+      "impostor_mismatch_count": 614,
+      "impostor_mismatch_pct": 87.22
+    },
+    "fried_rice": {
+      "query_count": 26,
+      "genuine_mean": 0.7819,
+      "genuine_min": 0.5405,
+      "genuine_max": 0.9006,
+      "genuine_match_count": 23,
+      "genuine_match_pct": 88.46,
+      "genuine_uncertain_count": 3,
+      "genuine_uncertain_pct": 11.54,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.2315,
+      "impostor_max": 0.7954,
+      "impostor_match_count": 22,
+      "impostor_match_pct": 3.85,
+      "impostor_uncertain_count": 16,
+      "impostor_uncertain_pct": 2.8,
+      "impostor_mismatch_count": 534,
+      "impostor_mismatch_pct": 93.36
+    },
+    "idli": {
+      "query_count": 22,
+      "genuine_mean": 0.6201,
+      "genuine_min": 0.4078,
+      "genuine_max": 0.7586,
+      "genuine_match_count": 13,
+      "genuine_match_pct": 59.09,
+      "genuine_uncertain_count": 8,
+      "genuine_uncertain_pct": 36.36,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 4.55,
+      "impostor_mean": 0.2382,
+      "impostor_max": 0.6057,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 14,
+      "impostor_uncertain_pct": 2.89,
+      "impostor_mismatch_count": 470,
+      "impostor_mismatch_pct": 97.11
+    },
+    "jalebi": {
+      "query_count": 41,
+      "genuine_mean": 0.724,
+      "genuine_min": 0.3399,
+      "genuine_max": 0.8616,
+      "genuine_match_count": 35,
+      "genuine_match_pct": 85.37,
+      "genuine_uncertain_count": 5,
+      "genuine_uncertain_pct": 12.2,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 2.44,
+      "impostor_mean": 0.1912,
+      "impostor_max": 0.4703,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 1,
+      "impostor_uncertain_pct": 0.11,
+      "impostor_mismatch_count": 901,
+      "impostor_mismatch_pct": 99.89
+    },
+    "kadai_paneer": {
+      "query_count": 25,
+      "genuine_mean": 0.6507,
+      "genuine_min": 0.3454,
+      "genuine_max": 0.7906,
+      "genuine_match_count": 21,
+      "genuine_match_pct": 84.0,
+      "genuine_uncertain_count": 3,
+      "genuine_uncertain_pct": 12.0,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 4.0,
+      "impostor_mean": 0.281,
+      "impostor_max": 0.7354,
+      "impostor_match_count": 22,
+      "impostor_match_pct": 4.0,
+      "impostor_uncertain_count": 51,
+      "impostor_uncertain_pct": 9.27,
+      "impostor_mismatch_count": 477,
+      "impostor_mismatch_pct": 86.73
+    },
+    "kathi_roll": {
+      "query_count": 40,
+      "genuine_mean": 0.7495,
+      "genuine_min": 0.2705,
+      "genuine_max": 0.8777,
+      "genuine_match_count": 36,
+      "genuine_match_pct": 90.0,
+      "genuine_uncertain_count": 2,
+      "genuine_uncertain_pct": 5.0,
+      "genuine_mismatch_count": 2,
+      "genuine_mismatch_pct": 5.0,
+      "impostor_mean": 0.2852,
+      "impostor_max": 0.6798,
+      "impostor_match_count": 11,
+      "impostor_match_pct": 1.25,
+      "impostor_uncertain_count": 81,
+      "impostor_uncertain_pct": 9.2,
+      "impostor_mismatch_count": 788,
+      "impostor_mismatch_pct": 89.55
+    },
+    "momos": {
+      "query_count": 23,
+      "genuine_mean": 0.6323,
+      "genuine_min": 0.4262,
+      "genuine_max": 0.777,
+      "genuine_match_count": 14,
+      "genuine_match_pct": 60.87,
+      "genuine_uncertain_count": 8,
+      "genuine_uncertain_pct": 34.78,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 4.35,
+      "impostor_mean": 0.2219,
+      "impostor_max": 0.5823,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 9,
+      "impostor_uncertain_pct": 1.78,
+      "impostor_mismatch_count": 497,
+      "impostor_mismatch_pct": 98.22
+    },
+    "naan": {
+      "query_count": 48,
+      "genuine_mean": 0.7161,
+      "genuine_min": 0.5404,
+      "genuine_max": 0.8275,
+      "genuine_match_count": 44,
+      "genuine_match_pct": 91.67,
+      "genuine_uncertain_count": 4,
+      "genuine_uncertain_pct": 8.33,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.2983,
+      "impostor_max": 0.7658,
+      "impostor_match_count": 29,
+      "impostor_match_pct": 2.75,
+      "impostor_uncertain_count": 105,
+      "impostor_uncertain_pct": 9.94,
+      "impostor_mismatch_count": 922,
+      "impostor_mismatch_pct": 87.31
+    },
+    "pakora": {
+      "query_count": 46,
+      "genuine_mean": 0.6679,
+      "genuine_min": 0.4653,
+      "genuine_max": 0.8113,
+      "genuine_match_count": 37,
+      "genuine_match_pct": 80.43,
+      "genuine_uncertain_count": 8,
+      "genuine_uncertain_pct": 17.39,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 2.17,
+      "impostor_mean": 0.2599,
+      "impostor_max": 0.5688,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 23,
+      "impostor_uncertain_pct": 2.27,
+      "impostor_mismatch_count": 989,
+      "impostor_mismatch_pct": 97.73
+    },
+    "paneer_curry": {
+      "query_count": 19,
+      "genuine_mean": 0.6391,
+      "genuine_min": 0.3849,
+      "genuine_max": 0.8151,
+      "genuine_match_count": 14,
+      "genuine_match_pct": 73.68,
+      "genuine_uncertain_count": 3,
+      "genuine_uncertain_pct": 15.79,
+      "genuine_mismatch_count": 2,
+      "genuine_mismatch_pct": 10.53,
+      "impostor_mean": 0.305,
+      "impostor_max": 0.7493,
+      "impostor_match_count": 22,
+      "impostor_match_pct": 5.26,
+      "impostor_uncertain_count": 61,
+      "impostor_uncertain_pct": 14.59,
+      "impostor_mismatch_count": 335,
+      "impostor_mismatch_pct": 80.14
+    },
+    "pani_puri": {
+      "query_count": 22,
+      "genuine_mean": 0.5796,
+      "genuine_min": 0.4061,
+      "genuine_max": 0.7861,
+      "genuine_match_count": 6,
+      "genuine_match_pct": 27.27,
+      "genuine_uncertain_count": 13,
+      "genuine_uncertain_pct": 59.09,
+      "genuine_mismatch_count": 3,
+      "genuine_mismatch_pct": 13.64,
+      "impostor_mean": 0.2542,
+      "impostor_max": 0.5914,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 12,
+      "impostor_uncertain_pct": 2.48,
+      "impostor_mismatch_count": 472,
+      "impostor_mismatch_pct": 97.52
+    },
+    "pav_bhaji": {
+      "query_count": 41,
+      "genuine_mean": 0.6625,
+      "genuine_min": 0.2712,
+      "genuine_max": 0.7665,
+      "genuine_match_count": 32,
+      "genuine_match_pct": 78.05,
+      "genuine_uncertain_count": 6,
+      "genuine_uncertain_pct": 14.63,
+      "genuine_mismatch_count": 3,
+      "genuine_mismatch_pct": 7.32,
+      "impostor_mean": 0.3214,
+      "impostor_max": 0.699,
+      "impostor_match_count": 12,
+      "impostor_match_pct": 1.33,
+      "impostor_uncertain_count": 128,
+      "impostor_uncertain_pct": 14.19,
+      "impostor_mismatch_count": 762,
+      "impostor_mismatch_pct": 84.48
+    },
+    "pizza": {
+      "query_count": 21,
+      "genuine_mean": 0.7183,
+      "genuine_min": 0.2539,
+      "genuine_max": 0.8493,
+      "genuine_match_count": 19,
+      "genuine_match_pct": 90.48,
+      "genuine_uncertain_count": 0,
+      "genuine_uncertain_pct": 0.0,
+      "genuine_mismatch_count": 2,
+      "genuine_mismatch_pct": 9.52,
+      "impostor_mean": 0.22,
+      "impostor_max": 0.509,
+      "impostor_match_count": 0,
+      "impostor_match_pct": 0.0,
+      "impostor_uncertain_count": 4,
+      "impostor_uncertain_pct": 0.87,
+      "impostor_mismatch_count": 458,
+      "impostor_mismatch_pct": 99.13
+    },
+    "samosa": {
+      "query_count": 18,
+      "genuine_mean": 0.706,
+      "genuine_min": 0.506,
+      "genuine_max": 0.7975,
+      "genuine_match_count": 15,
+      "genuine_match_pct": 83.33,
+      "genuine_uncertain_count": 3,
+      "genuine_uncertain_pct": 16.67,
+      "genuine_mismatch_count": 0,
+      "genuine_mismatch_pct": 0.0,
+      "impostor_mean": 0.2918,
+      "impostor_max": 0.6644,
+      "impostor_match_count": 5,
+      "impostor_match_pct": 1.26,
+      "impostor_uncertain_count": 56,
+      "impostor_uncertain_pct": 14.14,
+      "impostor_mismatch_count": 335,
+      "impostor_mismatch_pct": 84.6
+    },
+    "vada_pav": {
+      "query_count": 19,
+      "genuine_mean": 0.6714,
+      "genuine_min": 0.3646,
+      "genuine_max": 0.8051,
+      "genuine_match_count": 16,
+      "genuine_match_pct": 84.21,
+      "genuine_uncertain_count": 2,
+      "genuine_uncertain_pct": 10.53,
+      "genuine_mismatch_count": 1,
+      "genuine_mismatch_pct": 5.26,
+      "impostor_mean": 0.2074,
+      "impostor_max": 0.7707,
+      "impostor_match_count": 7,
+      "impostor_match_pct": 1.67,
+      "impostor_uncertain_count": 8,
+      "impostor_uncertain_pct": 1.91,
+      "impostor_mismatch_count": 403,
+      "impostor_mismatch_pct": 96.41
+    }
+  },
+  "ambiguity_analysis": {
+    "total_false_accepts": 277,
+    "total_false_rejections": 33,
+    "top_false_accept_examples": [
+      {
+        "image_path": "data/staging/ewanlong/fried_rice/084.jpg",
+        "leakage_group_id": "GRP_6248",
+        "true_class": "fried_rice",
+        "claimed_class": "biryani",
+        "similarity": 0.7954
+      },
+      {
+        "image_path": "data/staging/ewanlong/fried_rice/026.jpg",
+        "leakage_group_id": "GRP_6192",
+        "true_class": "fried_rice",
+        "claimed_class": "biryani",
+        "similarity": 0.7876
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/biryani/train_00134.png",
+        "leakage_group_id": "GRP_0179",
+        "true_class": "biryani",
+        "claimed_class": "fried_rice",
+        "similarity": 0.7868
+      },
+      {
+        "image_path": "data/staging/ewanlong/chapati/377.jpg",
+        "leakage_group_id": "GRP_4107",
+        "true_class": "chapati",
+        "claimed_class": "naan",
+        "similarity": 0.7848
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/vada_pav/test_00860.png",
+        "leakage_group_id": "GRP_3261",
+        "true_class": "vada_pav",
+        "claimed_class": "burger",
+        "similarity": 0.7707
+      },
+      {
+        "image_path": "data/staging/ewanlong/naan/278.jpg",
+        "leakage_group_id": "GRP_8105",
+        "true_class": "naan",
+        "claimed_class": "chapati",
+        "similarity": 0.7658
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/dosa/train_01135.png",
+        "leakage_group_id": "GRP_1178",
+        "true_class": "dosa",
+        "claimed_class": "kathi_roll",
+        "similarity": 0.7643
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/naan/train_00360.png",
+        "leakage_group_id": "GRP_1963",
+        "true_class": "naan",
+        "claimed_class": "chapati",
+        "similarity": 0.764
+      },
+      {
+        "image_path": "data/staging/ewanlong/fried_rice/107.jpg",
+        "leakage_group_id": "GRP_6269",
+        "true_class": "fried_rice",
+        "claimed_class": "biryani",
+        "similarity": 0.7599
+      },
+      {
+        "image_path": "data/staging/ewanlong/dosa/204.jpg",
+        "leakage_group_id": "GRP_6073",
+        "true_class": "dosa",
+        "claimed_class": "kathi_roll",
+        "similarity": 0.7598
+      }
+    ],
+    "all_false_rejections": [
+      {
+        "image_path": "data/staging/ewanlong/pizza/images (14).jpg",
+        "leakage_group_id": "GRP_9033",
+        "true_class": "pizza",
+        "claimed_class": "pizza",
+        "similarity": 0.2539
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/kathi_roll/train_01670.png",
+        "leakage_group_id": "GRP_1830",
+        "true_class": "kathi_roll",
+        "claimed_class": "kathi_roll",
+        "similarity": 0.2705
+      },
+      {
+        "image_path": "data/staging/ewanlong/pav_bhaji/127.jpg",
+        "leakage_group_id": "GRP_8603",
+        "true_class": "pav_bhaji",
+        "claimed_class": "pav_bhaji",
+        "similarity": 0.2712
+      },
+      {
+        "image_path": "data/staging/ewanlong/pizza/images.jpg",
+        "leakage_group_id": "GRP_9048",
+        "true_class": "pizza",
+        "claimed_class": "pizza",
+        "similarity": 0.3091
+      },
+      {
+        "image_path": "data/staging/ewanlong/jalebi/images (11).jpg",
+        "leakage_group_id": "GRP_7035",
+        "true_class": "jalebi",
+        "claimed_class": "jalebi",
+        "similarity": 0.3399
+      },
+      {
+        "image_path": "data/staging/ewanlong/kadai_paneer/download (1).jpg",
+        "leakage_group_id": "GRP_7351",
+        "true_class": "kadai_paneer",
+        "claimed_class": "kadai_paneer",
+        "similarity": 0.3454
+      },
+      {
+        "image_path": "data/staging/ewanlong/dal_makhani/138.jpg",
+        "leakage_group_id": "GRP_5557",
+        "true_class": "dal_makhani",
+        "claimed_class": "dal_makhani",
+        "similarity": 0.3515
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/3194027.jpg",
+        "leakage_group_id": "GRP_4773",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.3597
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/1415667.jpg",
+        "leakage_group_id": "GRP_4259",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.3609
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/vada_pav/train_01700.png",
+        "leakage_group_id": "GRP_3442",
+        "true_class": "vada_pav",
+        "claimed_class": "vada_pav",
+        "similarity": 0.3646
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/paneer_curry/test_00732.png",
+        "leakage_group_id": "GRP_2560",
+        "true_class": "paneer_curry",
+        "claimed_class": "paneer_curry",
+        "similarity": 0.3849
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/2041317.jpg",
+        "leakage_group_id": "GRP_4443",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.3877
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/chole_bhature/test_00083.png",
+        "leakage_group_id": "GRP_0261",
+        "true_class": "chole_bhature",
+        "claimed_class": "chole_bhature",
+        "similarity": 0.3978
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/paneer_curry/train_01007.png",
+        "leakage_group_id": "GRP_2699",
+        "true_class": "paneer_curry",
+        "claimed_class": "paneer_curry",
+        "similarity": 0.4038
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/935046.jpg",
+        "leakage_group_id": "GRP_5130",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4052
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/pani_puri/train_01221.png",
+        "leakage_group_id": "GRP_2945",
+        "true_class": "pani_puri",
+        "claimed_class": "pani_puri",
+        "similarity": 0.4061
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/2410199.jpg",
+        "leakage_group_id": "GRP_4556",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4068
+      },
+      {
+        "image_path": "data/staging/ewanlong/idli/206.jpg",
+        "leakage_group_id": "GRP_6702",
+        "true_class": "idli",
+        "claimed_class": "idli",
+        "similarity": 0.4078
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/2753085.jpg",
+        "leakage_group_id": "GRP_4649",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4123
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/3264723.jpg",
+        "leakage_group_id": "GRP_4792",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4129
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/pav_bhaji/train_01463.png",
+        "leakage_group_id": "GRP_3241",
+        "true_class": "pav_bhaji",
+        "claimed_class": "pav_bhaji",
+        "similarity": 0.4165
+      },
+      {
+        "image_path": "data/staging/ewanlong/momos/086.jpg",
+        "leakage_group_id": "GRP_7648",
+        "true_class": "momos",
+        "claimed_class": "momos",
+        "similarity": 0.4262
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/1067426.jpg",
+        "leakage_group_id": "GRP_4165",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4364
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/kathi_roll/train_01498.png",
+        "leakage_group_id": "GRP_1665",
+        "true_class": "kathi_roll",
+        "claimed_class": "kathi_roll",
+        "similarity": 0.4385
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/2758467.jpg",
+        "leakage_group_id": "GRP_4653",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4479
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/531941.jpg",
+        "leakage_group_id": "GRP_5012",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.453
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/2098073.jpg",
+        "leakage_group_id": "GRP_4466",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4531
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/1626819.jpg",
+        "leakage_group_id": "GRP_4327",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4635
+      },
+      {
+        "image_path": "data/staging/ewanlong/pani_puri/053.jpg",
+        "leakage_group_id": "GRP_8459",
+        "true_class": "pani_puri",
+        "claimed_class": "pani_puri",
+        "similarity": 0.4641
+      },
+      {
+        "image_path": "data/staging/ewanlong/pav_bhaji/097.jpg",
+        "leakage_group_id": "GRP_8587",
+        "true_class": "pav_bhaji",
+        "claimed_class": "pav_bhaji",
+        "similarity": 0.4645
+      },
+      {
+        "image_path": "data/staging/ewanlong/chicken_curry/580716.jpg",
+        "leakage_group_id": "GRP_5025",
+        "true_class": "chicken_curry",
+        "claimed_class": "chicken_curry",
+        "similarity": 0.4649
+      },
+      {
+        "image_path": "data/staging/bharat_raghunathan/pakora/train_00792.png",
+        "leakage_group_id": "GRP_2456",
+        "true_class": "pakora",
+        "claimed_class": "pakora",
+        "similarity": 0.4653
+      },
+      {
+        "image_path": "data/staging/ewanlong/pani_puri/056.jpg",
+        "leakage_group_id": "GRP_8461",
+        "true_class": "pani_puri",
+        "claimed_class": "pani_puri",
+        "similarity": 0.4679
+      }
+    ],
+    "top_confused_pairs_above_mismatch": [
+      {
+        "true_class": "naan",
+        "claimed_class": "chapati",
+        "count": 47
+      },
+      {
+        "true_class": "chicken_curry",
+        "claimed_class": "paneer_curry",
+        "count": 37
+      },
+      {
+        "true_class": "kathi_roll",
+        "claimed_class": "dosa",
+        "count": 36
+      },
+      {
+        "true_class": "naan",
+        "claimed_class": "dosa",
+        "count": 32
+      },
+      {
+        "true_class": "chicken_curry",
+        "claimed_class": "dal",
+        "count": 31
+      },
+      {
+        "true_class": "chicken_curry",
+        "claimed_class": "kadai_paneer",
+        "count": 29
+      },
+      {
+        "true_class": "dosa",
+        "claimed_class": "kathi_roll",
+        "count": 26
+      },
+      {
+        "true_class": "fried_rice",
+        "claimed_class": "biryani",
+        "count": 26
+      },
+      {
+        "true_class": "pav_bhaji",
+        "claimed_class": "dal_makhani",
+        "count": 26
+      },
+      {
+        "true_class": "pav_bhaji",
+        "claimed_class": "paneer_curry",
+        "count": 26
+      },
+      {
+        "true_class": "burger",
+        "claimed_class": "vada_pav",
+        "count": 25
+      },
+      {
+        "true_class": "chicken_curry",
+        "claimed_class": "dal_makhani",
+        "count": 25
+      },
+      {
+        "true_class": "pav_bhaji",
+        "claimed_class": "chicken_curry",
+        "count": 25
+      },
+      {
+        "true_class": "chicken_curry",
+        "claimed_class": "pav_bhaji",
+        "count": 24
+      },
+      {
+        "true_class": "chapati",
+        "claimed_class": "naan",
+        "count": 23
+      }
+    ]
+  },
+  "sample_size_and_confidence": {
+    "total_evaluation_images": 703,
+    "images_per_class_range": [
+      16,
+      75
+    ],
+    "average_images_per_class": 30.6,
+    "statistical_power_notes": "With N=703 genuine queries, overall FRR has a 95% Wilson CI margin of approximately +-1.5%. With N=15,466 impostor comparisons, overall FAR has a 95% Wilson CI margin of approximately +-0.2%. However, per-class sample sizes range from 16 to 75 images, meaning single image outcomes represent 1.3% to 6.3% of per-class error metrics. Per-class metrics indicate trends rather than high-precision estimates."
+  },
+  "sensitivity_sweep": [
+    {
+      "threshold": 0.5,
+      "far_percent": 6.83,
+      "frr_percent": 6.12
+    },
+    {
+      "threshold": 0.51,
+      "far_percent": 6.19,
+      "frr_percent": 7.25
+    },
+    {
+      "threshold": 0.52,
+      "far_percent": 5.61,
+      "frr_percent": 7.97
+    },
+    {
+      "threshold": 0.53,
+      "far_percent": 5.1,
+      "frr_percent": 8.96
+    },
+    {
+      "threshold": 0.54,
+      "far_percent": 4.52,
+      "frr_percent": 9.96
+    },
+    {
+      "threshold": 0.55,
+      "far_percent": 4.01,
+      "frr_percent": 11.66
+    },
+    {
+      "threshold": 0.56,
+      "far_percent": 3.65,
+      "frr_percent": 13.51
+    },
+    {
+      "threshold": 0.57,
+      "far_percent": 3.19,
+      "frr_percent": 14.94
+    },
+    {
+      "threshold": 0.58,
+      "far_percent": 2.86,
+      "frr_percent": 16.93
+    },
+    {
+      "threshold": 0.59,
+      "far_percent": 2.53,
+      "frr_percent": 18.49
+    },
+    {
+      "threshold": 0.6,
+      "far_percent": 2.3,
+      "frr_percent": 21.05
+    },
+    {
+      "threshold": 0.61,
+      "far_percent": 2.02,
+      "frr_percent": 24.61
+    },
+    {
+      "threshold": 0.62,
+      "far_percent": 1.79,
+      "frr_percent": 26.32
+    },
+    {
+      "threshold": 0.63,
+      "far_percent": 1.53,
+      "frr_percent": 29.87
+    },
+    {
+      "threshold": 0.64,
+      "far_percent": 1.29,
+      "frr_percent": 33.71
+    },
+    {
+      "threshold": 0.65,
+      "far_percent": 1.11,
+      "frr_percent": 37.41
+    },
+    {
+      "threshold": 0.66,
+      "far_percent": 0.97,
+      "frr_percent": 40.26
+    },
+    {
+      "threshold": 0.67,
+      "far_percent": 0.84,
+      "frr_percent": 44.24
+    },
+    {
+      "threshold": 0.68,
+      "far_percent": 0.69,
+      "frr_percent": 47.51
+    },
+    {
+      "threshold": 0.69,
+      "far_percent": 0.56,
+      "frr_percent": 51.92
+    },
+    {
+      "threshold": 0.7,
+      "far_percent": 0.48,
+      "frr_percent": 56.33
+    },
+    {
+      "threshold": 0.71,
+      "far_percent": 0.39,
+      "frr_percent": 60.88
+    },
+    {
+      "threshold": 0.72,
+      "far_percent": 0.32,
+      "frr_percent": 64.58
+    },
+    {
+      "threshold": 0.73,
+      "far_percent": 0.22,
+      "frr_percent": 67.71
+    },
+    {
+      "threshold": 0.74,
+      "far_percent": 0.17,
+      "frr_percent": 73.12
+    },
+    {
+      "threshold": 0.75,
+      "far_percent": 0.11,
+      "frr_percent": 76.53
+    },
+    {
+      "threshold": 0.76,
+      "far_percent": 0.05,
+      "frr_percent": 79.8
+    },
+    {
+      "threshold": 0.77,
+      "far_percent": 0.03,
+      "frr_percent": 82.93
+    },
+    {
+      "threshold": 0.78,
+      "far_percent": 0.03,
+      "frr_percent": 85.49
+    },
+    {
+      "threshold": 0.79,
+      "far_percent": 0.01,
+      "frr_percent": 87.62
+    },
+    {
+      "threshold": 0.8,
+      "far_percent": 0.0,
+      "frr_percent": 89.19
+    },
+    {
+      "threshold": 0.81,
+      "far_percent": 0.0,
+      "frr_percent": 90.18
+    },
+    {
+      "threshold": 0.82,
+      "far_percent": 0.0,
+      "frr_percent": 91.89
+    },
+    {
+      "threshold": 0.83,
+      "far_percent": 0.0,
+      "frr_percent": 93.03
+    },
+    {
+      "threshold": 0.84,
+      "far_percent": 0.0,
+      "frr_percent": 94.17
+    },
+    {
+      "threshold": 0.85,
+      "far_percent": 0.0,
+      "frr_percent": 95.73
+    }
+  ]
+}

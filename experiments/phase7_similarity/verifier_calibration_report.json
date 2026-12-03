@@ -1,0 +1,354 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-15T13:28:08.897541",
+    "query_manifest": "experiments\\phase7_similarity\\val_calibration_manifest.csv",
+    "query_count": 703,
+    "reference_gallery_count": 460,
+    "genuine_pair_evaluations": 703,
+    "impostor_pair_evaluations": 15466,
+    "aggregation_metric": "Top-3 Mean Cosine Similarity",
+    "device": "cuda"
+  },
+  "distributions": {
+    "genuine_same_class": {
+      "mean": 0.6779,
+      "std": 0.1107,
+      "min": 0.2019,
+      "max": 0.9052,
+      "percentile_5": 0.4705,
+      "percentile_10": 0.5343
+    },
+    "impostor_diff_class": {
+      "mean": 0.2673,
+      "std": 0.1415,
+      "min": -0.0504,
+      "max": 0.8273,
+      "percentile_95": 0.5418,
+      "percentile_99": 0.663
+    },
+    "separation_margin": 0.4107
+  },
+  "calibrated_operating_points": {
+    "equal_error_rate_eer": {
+      "threshold": 0.505,
+      "approx_error_percent": 0.08
+    },
+    "target_far_5_percent": {
+      "threshold": 0.545
+    },
+    "target_far_2_percent": {
+      "threshold": 0.62
+    },
+    "target_far_1_percent": {
+      "threshold": 0.665
+    }
+  },
+  "recommended_conservative_thresholds": {
+    "tau_match": 0.62,
+    "tau_mismatch": 0.47,
+    "rationale": "tau_match=0.62 limits False Acceptance to <=2% while maintaining high true match precision. tau_mismatch=0.47 safely captures genuine outliers below the 5th percentile of genuine comparisons. The intermediate range [0.47, 0.62) forms the UNCERTAIN state."
+  },
+  "limitations_and_caveats": [
+    "Evaluated on validation calibration subset only; Phase 5 test set remained untouched.",
+    "Visual similarities for visually adjacent dishes (e.g. paneer_curry and kadai_paneer) exhibit overlapping tails.",
+    "Single-threshold global rules are conservative; per-class threshold adjustments may further improve gravy-dish precision in future work.",
+    "Verification outcomes are purely advisory and never automatically approve feedback submissions or override user selections."
+  ],
+  "threshold_sweep_sample": [
+    {
+      "threshold": 0.5,
+      "far_percent": 7.58,
+      "frr_percent": 6.4
+    },
+    {
+      "threshold": 0.505,
+      "far_percent": 7.2,
+      "frr_percent": 7.11
+    },
+    {
+      "threshold": 0.515,
+      "far_percent": 6.48,
+      "frr_percent": 7.4
+    },
+    {
+      "threshold": 0.52,
+      "far_percent": 6.23,
+      "frr_percent": 8.25
+    },
+    {
+      "threshold": 0.525,
+      "far_percent": 5.95,
+      "frr_percent": 8.96
+    },
+    {
+      "threshold": 0.535,
+      "far_percent": 5.39,
+      "frr_percent": 10.1
+    },
+    {
+      "threshold": 0.54,
+      "far_percent": 5.13,
+      "frr_percent": 10.67
+    },
+    {
+      "threshold": 0.555,
+      "far_percent": 4.32,
+      "frr_percent": 13.94
+    },
+    {
+      "threshold": 0.56,
+      "far_percent": 4.07,
+      "frr_percent": 14.51
+    },
+    {
+      "threshold": 0.565,
+      "far_percent": 3.85,
+      "frr_percent": 15.22
+    },
+    {
+      "threshold": 0.58,
+      "far_percent": 3.25,
+      "frr_percent": 18.63
+    },
+    {
+      "threshold": 0.585,
+      "far_percent": 3.08,
+      "frr_percent": 19.35
+    },
+    {
+      "threshold": 0.595,
+      "far_percent": 2.66,
+      "frr_percent": 20.34
+    },
+    {
+      "threshold": 0.6,
+      "far_percent": 2.49,
+      "frr_percent": 21.19
+    },
+    {
+      "threshold": 0.605,
+      "far_percent": 2.32,
+      "frr_percent": 22.05
+    },
+    {
+      "threshold": 0.615,
+      "far_percent": 2.1,
+      "frr_percent": 25.32
+    },
+    {
+      "threshold": 0.62,
+      "far_percent": 1.95,
+      "frr_percent": 26.88
+    },
+    {
+      "threshold": 0.625,
+      "far_percent": 1.8,
+      "frr_percent": 28.17
+    },
+    {
+      "threshold": 0.635,
+      "far_percent": 1.55,
+      "frr_percent": 31.01
+    },
+    {
+      "threshold": 0.64,
+      "far_percent": 1.48,
+      "frr_percent": 33.29
+    },
+    {
+      "threshold": 0.645,
+      "far_percent": 1.38,
+      "frr_percent": 35.14
+    },
+    {
+      "threshold": 0.655,
+      "far_percent": 1.17,
+      "frr_percent": 38.26
+    },
+    {
+      "threshold": 0.66,
+      "far_percent": 1.06,
+      "frr_percent": 40.83
+    },
+    {
+      "threshold": 0.665,
+      "far_percent": 0.99,
+      "frr_percent": 41.96
+    },
+    {
+      "threshold": 0.675,
+      "far_percent": 0.83,
+      "frr_percent": 46.37
+    },
+    {
+      "threshold": 0.68,
+      "far_percent": 0.79,
+      "frr_percent": 48.08
+    },
+    {
+      "threshold": 0.685,
+      "far_percent": 0.72,
+      "frr_percent": 49.5
+    },
+    {
+      "threshold": 0.695,
+      "far_percent": 0.61,
+      "frr_percent": 53.49
+    },
+    {
+      "threshold": 0.7,
+      "far_percent": 0.57,
+      "frr_percent": 55.33
+    },
+    {
+      "threshold": 0.705,
+      "far_percent": 0.51,
+      "frr_percent": 56.9
+    },
+    {
+      "threshold": 0.715,
+      "far_percent": 0.41,
+      "frr_percent": 59.46
+    },
+    {
+      "threshold": 0.72,
+      "far_percent": 0.37,
+      "frr_percent": 61.59
+    },
+    {
+      "threshold": 0.725,
+      "far_percent": 0.31,
+      "frr_percent": 64.01
+    },
+    {
+      "threshold": 0.735,
+      "far_percent": 0.24,
+      "frr_percent": 67.57
+    },
+    {
+      "threshold": 0.74,
+      "far_percent": 0.21,
+      "frr_percent": 69.27
+    },
+    {
+      "threshold": 0.745,
+      "far_percent": 0.19,
+      "frr_percent": 70.84
+    },
+    {
+      "threshold": 0.755,
+      "far_percent": 0.15,
+      "frr_percent": 74.54
+    },
+    {
+      "threshold": 0.76,
+      "far_percent": 0.12,
+      "frr_percent": 75.68
+    },
+    {
+      "threshold": 0.765,
+      "far_percent": 0.09,
+      "frr_percent": 76.81
+    },
+    {
+      "threshold": 0.775,
+      "far_percent": 0.06,
+      "frr_percent": 81.08
+    },
+    {
+      "threshold": 0.78,
+      "far_percent": 0.04,
+      "frr_percent": 82.5
+    },
+    {
+      "threshold": 0.785,
+      "far_percent": 0.03,
+      "frr_percent": 83.64
+    },
+    {
+      "threshold": 0.795,
+      "far_percent": 0.02,
+      "frr_percent": 86.34
+    },
+    {
+      "threshold": 0.8,
+      "far_percent": 0.02,
+      "frr_percent": 87.2
+    },
+    {
+      "threshold": 0.805,
+      "far_percent": 0.02,
+      "frr_percent": 88.19
+    },
+    {
+      "threshold": 0.815,
+      "far_percent": 0.01,
+      "frr_percent": 90.04
+    },
+    {
+      "threshold": 0.82,
+      "far_percent": 0.01,
+      "frr_percent": 91.04
+    },
+    {
+      "threshold": 0.825,
+      "far_percent": 0.01,
+      "frr_percent": 91.61
+    },
+    {
+      "threshold": 0.835,
+      "far_percent": 0.0,
+      "frr_percent": 93.03
+    },
+    {
+      "threshold": 0.84,
+      "far_percent": 0.0,
+      "frr_percent": 94.03
+    },
+    {
+      "threshold": 0.845,
+      "far_percent": 0.0,
+      "frr_percent": 95.02
+    },
+    {
+      "threshold": 0.855,
+      "far_percent": 0.0,
+      "frr_percent": 96.59
+    },
+    {
+      "threshold": 0.86,
+      "far_percent": 0.0,
+      "frr_percent": 97.01
+    },
+    {
+      "threshold": 0.865,
+      "far_percent": 0.0,
+      "frr_percent": 97.58
+    },
+    {
+      "threshold": 0.875,
+      "far_percent": 0.0,
+      "frr_percent": 98.29
+    },
+    {
+      "threshold": 0.88,
+      "far_percent": 0.0,
+      "frr_percent": 98.86
+    },
+    {
+      "threshold": 0.885,
+      "far_percent": 0.0,
+      "frr_percent": 99.29
+    },
+    {
+      "threshold": 0.895,
+      "far_percent": 0.0,
+      "frr_percent": 99.72
+    },
+    {
+      "threshold": 0.9,
+      "far_percent": 0.0,
+      "frr_percent": 99.86
+    }
+  ]
+}
